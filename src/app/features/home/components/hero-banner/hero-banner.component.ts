@@ -28,7 +28,8 @@ export class HeroBannerComponent {
   protected readonly paused = signal(false);
 
   constructor() {
-    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // autoplay sempre ligado: o "reduzir animações" do Windows desligava o carrossel; as transições já são tratadas no CSS
+    if (typeof window === 'undefined') return;
     const timer = setInterval(() => {
       if (!this.paused()) this.i.update((n) => (n + 1) % SLIDES.length);
     }, AUTOPLAY_MS);
