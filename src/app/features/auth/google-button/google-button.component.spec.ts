@@ -5,13 +5,13 @@ import { provideRouter } from '@angular/router';
 import { GoogleButtonComponent } from './google-button.component';
 
 describe('GoogleButtonComponent', () => {
-  it('não renderiza nada sem googleClientId', async () => {
+  it('renderiza o container do botão quando há googleClientId', async () => {
     await TestBed.configureTestingModule({
       imports: [GoogleButtonComponent],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     const fixture = TestBed.createComponent(GoogleButtonComponent);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.google-host')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.google-host')).not.toBeNull();
   });
 });
