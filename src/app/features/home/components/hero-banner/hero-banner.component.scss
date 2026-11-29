@@ -7,7 +7,7 @@
   padding: 36px 42px;
   border-radius: 12px;
   overflow: hidden;
-  color: #efebdd; /* banner sempre escuro nos dois temas */
+  color: var(--ink);
   isolation: isolate;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
@@ -20,6 +20,21 @@
   opacity: 0;
   right: -40%; /* camada mais larga que o banner: dá folga para o degradê deslizar */
   transition: opacity 1s ease;
+}
+.bg {
+  background: var(--bg-dark);
+}
+:host-context([data-theme='light']) .bg {
+  background: var(--bg-light);
+}
+:host-context([data-theme='light']) .tag {
+  background: rgba(35, 43, 32, 0.1);
+}
+:host-context([data-theme='light']) .glow {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), transparent);
+}
+:host-context([data-theme='light']) .dots button {
+  background: rgba(35, 43, 32, 0.28);
 }
 .bg.on {
   opacity: 1;

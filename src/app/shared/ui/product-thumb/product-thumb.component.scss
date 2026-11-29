@@ -5,6 +5,12 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: var(--t-bg);
+  color: var(--t-fg);
+}
+:host-context([data-theme='light']) {
+  background: var(--t-bg-l);
+  color: var(--t-fg-l);
 }
 img {
   width: 100%;
