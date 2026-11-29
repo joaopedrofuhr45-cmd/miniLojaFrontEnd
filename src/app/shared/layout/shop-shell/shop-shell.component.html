@@ -22,6 +22,11 @@
         }
       </div>
       <a routerLink="/pedidos" class="acc-btn"><strong><ui-swap text="Meus" hover="Onde está" /></strong><small><ui-swap text="pedidos" hover="meu pedido?" /></small></a>
+      <button type="button" class="icon theme-btn" (click)="themeSvc.toggle()"
+        [attr.aria-label]="themeSvc.theme() === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'"
+        [attr.title]="themeSvc.theme() === 'dark' ? 'Modo claro' : 'Modo escuro'">
+        <ui-icon [name]="themeSvc.theme() === 'dark' ? 'sun' : 'moon'" [size]="22" />
+      </button>
       <a routerLink="/catalogo" class="icon" aria-label="Favoritos"><ui-icon name="heart" [size]="24" /></a>
       <a routerLink="/carrinho" class="icon" [attr.aria-label]="'Carrinho, ' + cart.count() + ' itens'">
         <ui-icon name="cart" [size]="26" />
