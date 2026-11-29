@@ -9,7 +9,7 @@
 >
   <!-- uma camada de cor por slide: a troca é um fade entre degradês -->
   @for (s of slides; track s.tag; let n = $index) {
-    <div class="bg" [class.on]="n === i()" [style.background]="s.bg" aria-hidden="true"></div>
+    <div class="bg" [class.on]="n === i()" [style.--bg-dark]="s.bg" [style.--bg-light]="s.bgLight" aria-hidden="true"></div>
   }
   <div class="glow" aria-hidden="true"></div>
 
