@@ -25,6 +25,7 @@
       <button uiButton variant="cta" size="lg" [block]="true" type="submit" [disabled]="busy()" hoverText="Bora comprar">{{ busy() ? 'Entrando…' : 'Entrar' }}</button>
       <p class="note"><ui-icon name="lock" [size]="14" /> Seus dados ficam protegidos</p>
     </form>
+    <app-google-button />
   </section>
   </div>
 </div>
