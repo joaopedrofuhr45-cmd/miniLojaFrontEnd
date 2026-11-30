@@ -4,7 +4,7 @@ import { environment } from '../../../../environments/environment';
 import { Page } from '../../../shared/models/page';
 import { Product } from '../../../shared/models/product';
 
-export type ProductSort = 'relevance' | 'price_asc' | 'price_desc' | 'newest';
+export type ProductSort = 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'best_sellers';
 
 export interface ProductFilters {
   page?: number; // 0-based
