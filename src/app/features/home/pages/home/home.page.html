@@ -9,4 +9,7 @@
   @if (latest() === null || latest()!.length) {
     <app-product-showcase title="Lançamentos" [products]="latest()" [query]="{ ordem: 'lancamentos' }" (add)="cart.add($event)" />
   }
+  @if (bestSellers() === null || bestSellers()!.length) {
+    <app-product-showcase title="Mais comprados" [products]="bestSellers()" [query]="{ ordem: 'mais-vendidos' }" (add)="cart.add($event)" />
+  }
 </div>

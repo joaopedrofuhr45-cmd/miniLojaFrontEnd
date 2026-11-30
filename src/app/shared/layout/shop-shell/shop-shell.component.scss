@@ -270,3 +270,23 @@ main {
     animation: none;
   }
 }
+
+.back-wrap {
+  padding-top: 16px;
+}
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+.back-home:hover {
+  transform: translateX(-2px);
+}

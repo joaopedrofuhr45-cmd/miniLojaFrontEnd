@@ -25,6 +25,8 @@ export class HomePage {
   protected readonly offers = toSignal(this.load({ onSale: true, size: 4 }), { initialValue: null });
   protected readonly latest = toSignal(this.load({ sort: 'newest', size: 4 }), { initialValue: null });
 
+  protected readonly bestSellers = toSignal(this.load({ sort: 'best_sellers', size: 4 }), { initialValue: null });
+
   private load(filters: Parameters<ProductsApi['list']>[0]) {
     return this.api.list(filters).pipe(map((p) => p.content as Product[] | null), catchError(() => of([] as Product[])));
   }

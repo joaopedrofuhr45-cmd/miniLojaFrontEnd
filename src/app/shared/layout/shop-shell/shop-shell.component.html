@@ -46,5 +46,10 @@
     <a href="#" class="help"><ui-swap text="Ajuda" hover="Fale conosco" /></a>
   </div>
 </nav>
+@if (showBack()) {
+  <div class="container back-wrap">
+    <a class="back-home" routerLink="/"><ui-icon name="arrow-left" [size]="14" /> Voltar para a home</a>
+  </div>
+}
 <main><router-outlet /></main>
 <app-shop-footer />

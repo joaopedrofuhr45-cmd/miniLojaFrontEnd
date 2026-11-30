@@ -16,13 +16,13 @@ import { PaginationComponent } from '../../../../shared/ui/pagination/pagination
 import { ProductCardComponent } from '../../../../shared/ui/product-card/product-card.component';
 import { FilterChange, ProductFiltersComponent } from '../../components/product-filters/product-filters.component';
 
-type Ordem = 'relevantes' | 'menor-preco' | 'maior-preco' | 'lancamentos';
+type Ordem = 'relevantes' | 'menor-preco' | 'maior-preco' | 'lancamentos' | 'mais-vendidos';
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ok'; page: Page<Product> };
 
-const SORT: Record<Ordem, ProductSort> = { relevantes: 'relevance', 'menor-preco': 'price_asc', 'maior-preco': 'price_desc', lancamentos: 'newest' };
+const SORT: Record<Ordem, ProductSort> = { relevantes: 'relevance', 'menor-preco': 'price_asc', 'maior-preco': 'price_desc', lancamentos: 'newest', 'mais-vendidos': 'best_sellers' };
 const SORT_OPTIONS: { value: Ordem; label: string }[] = [
   { value: 'relevantes', label: 'Mais relevantes' }, { value: 'menor-preco', label: 'Menor preço' },
-  { value: 'maior-preco', label: 'Maior preço' }, { value: 'lancamentos', label: 'Lançamentos' },
+  { value: 'maior-preco', label: 'Maior preço' }, { value: 'lancamentos', label: 'Lançamentos' }, { value: 'mais-vendidos', label: 'Mais vendidos' },
 ];
 const toNum = (v: string | null) => (v !== null && v !== '' && !isNaN(Number(v)) ? Number(v) : null);
 

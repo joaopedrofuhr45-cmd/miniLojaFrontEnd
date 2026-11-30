@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { catchError, filter, map, of } from 'rxjs';
 import { BrlPipe } from '../../pipes/brl/brl.pipe';
 import { Category } from '../../models/category';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -27,6 +27,12 @@ export class ShopShellComponent {
   protected readonly cart = inject(CartStore);
   protected readonly themeSvc = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), map((e) => e.urlAfterRedirects)),
+    { initialValue: this.router.url },
+  );
+  /** Botão "Voltar para a home" em toda página da loja, menos na própria home. */
+  protected readonly showBack = computed(() => this.url().split(/[?#]/)[0] !== '/');
   protected readonly info = inject(StoreInfoStore).info;
   protected readonly categories = toSignal(inject(CategoriesApi).list().pipe(catchError(() => of([] as Category[]))), { initialValue: [] as Category[] });
 
