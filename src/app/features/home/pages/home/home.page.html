@@ -3,12 +3,25 @@
   <app-benefits-strip />
   <h2 class="section-title">Navegue por categoria</h2>
   <app-category-shortcuts [categories]="categories()" />
+  <!-- uma seção da vitrine: grid de 4 ou carrossel -->
+  <ng-template #secao let-s>
+    @if (s.layout === 'carousel') {
+      <app-product-carousel [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+    } @else {
+      <app-product-showcase [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+    }
+  </ng-template>
   @if (sections(); as list) {
-    @for (s of list; track s.key) {
-      @if (s.layout === 'carousel') {
-        <app-product-carousel [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+    @for (s of list; track s.key; let i = $index) {
+      @if (i < 2) {
+        <ng-container *ngTemplateOutlet="secao; context: { $implicit: s }" />
       } @else {
-        <app-product-showcase [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+        <!-- abaixo da dobra: só monta (e baixa as imagens) quando chega perto da tela -->
+        @defer (on viewport; prefetch on idle) {
+          <ng-container *ngTemplateOutlet="secao; context: { $implicit: s }" />
+        } @placeholder {
+          <div class="defer-slot" style="min-height: 460px"></div>
+        }
       }
     }
   } @else {

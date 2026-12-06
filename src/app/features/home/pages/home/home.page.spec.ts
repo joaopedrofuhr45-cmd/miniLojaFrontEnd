@@ -48,6 +48,19 @@ describe('HomePage', () => {
     expect(el.querySelectorAll('app-product-carousel').length).toBe(1);
   });
 
+  it('só monta as 2 primeiras seções de cara; o resto espera aparecer na tela (@defer)', () => {
+    http.match((r) => r.url.endsWith('/categories')).forEach((r) => r.flush([]));
+    http.expectOne((r) => r.url.endsWith('/products/showcase')).flush({
+      totalProducts: 80,
+      sections: [1, 2, 3, 4, 5].map((n) => section({ key: `s${n}`, title: `Seção ${n}` })),
+    });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('app-product-showcase').length).toBe(2);
+    expect(el.querySelectorAll('.defer-slot').length).toBe(3);
+  });
+
   it('banco sem produtos: não mostra nenhuma vitrine', () => {
     http.match((r) => r.url.endsWith('/categories')).forEach((r) => r.flush([]));
     http.expectOne((r) => r.url.endsWith('/products/showcase')).flush({ totalProducts: 0, sections: [] });
