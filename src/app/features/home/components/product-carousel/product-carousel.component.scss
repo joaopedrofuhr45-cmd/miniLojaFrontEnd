@@ -1,0 +1,91 @@
+:host {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.all {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.arr {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.all:hover .arr {
+  transform: translateX(5px);
+}
+.arrows {
+  display: flex;
+  gap: 6px;
+}
+.nav {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.15));
+  background: var(--surface, #fff);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.nav:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+.nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 6px 2px 10px; /* respiro pro hover do card (sobe 6px) e pra sombra */
+  margin: -6px -2px -10px;
+  overscroll-behavior-x: contain;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.slide {
+  flex: 0 0 calc((100% - 48px) / 4);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 960px) {
+  .slide {
+    flex-basis: calc((100% - 16px) / 2);
+  }
+  .arrows {
+    display: none; /* no toque rola com o dedo */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arr,
+  .nav {
+    transition: none;
+  }
+  .all:hover .arr,
+  .nav:hover:not(:disabled) {
+    transform: none;
+  }
+}

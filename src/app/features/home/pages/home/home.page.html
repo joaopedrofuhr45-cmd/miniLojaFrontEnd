@@ -3,13 +3,16 @@
   <app-benefits-strip />
   <h2 class="section-title">Navegue por categoria</h2>
   <app-category-shortcuts [categories]="categories()" />
-  @if (offers() === null || offers()!.length) {
-    <app-product-showcase title="Ofertas da semana" [products]="offers()" [query]="{ desconto: 1 }" (add)="cart.add($event)" />
-  }
-  @if (latest() === null || latest()!.length) {
-    <app-product-showcase title="Lançamentos" [products]="latest()" [query]="{ ordem: 'lancamentos' }" (add)="cart.add($event)" />
-  }
-  @if (bestSellers() === null || bestSellers()!.length) {
-    <app-product-showcase title="Mais comprados" [products]="bestSellers()" [query]="{ ordem: 'mais-vendidos' }" (add)="cart.add($event)" />
+  @if (sections(); as list) {
+    @for (s of list; track s.key) {
+      @if (s.layout === 'carousel') {
+        <app-product-carousel [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+      } @else {
+        <app-product-showcase [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+      }
+    }
+  } @else {
+    <app-product-showcase title="Carregando vitrine" [products]="null" [query]="null" />
+    <app-product-carousel title="Carregando vitrine" [products]="null" />
   }
 </div>

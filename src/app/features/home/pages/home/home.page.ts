@@ -5,16 +5,30 @@ import { CartStore } from '../../../cart/services/cart.store';
 import { CategoriesApi } from '../../../catalog/services/categories.api';
 import { ProductsApi } from '../../../catalog/services/products.api';
 import { Category } from '../../../../shared/models/category';
-import { Product } from '../../../../shared/models/product';
+import { ShowcaseSection } from '../../../../shared/models/showcase';
 import { BenefitsStripComponent } from '../../components/benefits-strip/benefits-strip.component';
 import { CategoryShortcutsComponent } from '../../components/category-shortcuts/category-shortcuts.component';
 import { HeroBannerComponent } from '../../components/hero-banner/hero-banner.component';
+import { ProductCarouselComponent } from '../../components/product-carousel/product-carousel.component';
 import { ProductShowcaseComponent } from '../../components/product-showcase/product-showcase.component';
+
+const ORDEM = { newest: 'lancamentos', price_asc: 'menor-preco', price_desc: 'maior-preco' } as const;
+
+/** Traduz os filtros da seção pros parâmetros de URL do catálogo; `null` = seção sem "Ver todas". */
+export function catalogQuery(s: ShowcaseSection): Record<string, string | number> | null {
+  const q: Record<string, string | number> = {};
+  if (s.categoryId !== null) q['categoria'] = s.categoryId;
+  if (s.onSale) q['desconto'] = 1;
+  if (s.minPrice !== null) q['de'] = s.minPrice;
+  if (s.maxPrice !== null) q['ate'] = s.maxPrice;
+  if (s.sort) q['ordem'] = ORDEM[s.sort];
+  return Object.keys(q).length ? q : null;
+}
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent],
+  imports: [HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
   templateUrl: './home.page.html',
 })
 export class HomePage {
@@ -22,12 +36,12 @@ export class HomePage {
   protected readonly cart = inject(CartStore);
 
   protected readonly categories = toSignal(inject(CategoriesApi).list().pipe(catchError(() => of([] as Category[]))), { initialValue: [] as Category[] });
-  protected readonly offers = toSignal(this.load({ onSale: true, size: 4 }), { initialValue: null });
-  protected readonly latest = toSignal(this.load({ sort: 'newest', size: 4 }), { initialValue: null });
 
-  protected readonly bestSellers = toSignal(this.load({ sort: 'best_sellers', size: 4 }), { initialValue: null });
+  /** `null` = carregando; lista vazia = banco sem produtos (ou erro): a home não mostra vitrine. */
+  protected readonly sections = toSignal<ShowcaseSection[] | null>(
+    this.api.showcase().pipe(map((r): ShowcaseSection[] | null => r.sections), catchError(() => of<ShowcaseSection[] | null>([]))),
+    { initialValue: null },
+  );
 
-  private load(filters: Parameters<ProductsApi['list']>[0]) {
-    return this.api.list(filters).pipe(map((p) => p.content as Product[] | null), catchError(() => of([] as Product[])));
-  }
+  protected readonly query = catalogQuery;
 }

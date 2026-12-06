@@ -1,0 +1,19 @@
+<div class="head">
+  <h2 class="section-title">{{ title() }}</h2>
+  <div class="tools">
+    @if (query(); as q) {
+      <a class="all" routerLink="/catalogo" [queryParams]="q"><ui-swap text="Ver todas" hover="Explorar" /> <span class="arr">›</span></a>
+    }
+    <div class="arrows">
+      <button type="button" class="nav" aria-label="Produtos anteriores" [disabled]="!canPrev()" (click)="scroll(-1)"><ui-icon name="chevron-left" [size]="18" /></button>
+      <button type="button" class="nav" aria-label="Próximos produtos" [disabled]="!canNext()" (click)="scroll(1)"><ui-icon name="chevron-right" [size]="18" /></button>
+    </div>
+  </div>
+</div>
+<div #track class="track" role="region" [attr.aria-label]="title()" (scroll)="update()">
+  @if (products(); as list) {
+    @for (p of list; track p.id) { <div class="slide"><ui-product-card [product]="p" (add)="add.emit($event)" /></div> }
+  } @else {
+    @for (i of [1, 2, 3, 4]; track i) { <div class="slide"><div class="skeleton" style="height:390px"></div></div> }
+  }
+</div>

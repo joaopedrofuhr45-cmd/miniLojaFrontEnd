@@ -15,6 +15,7 @@ import { SwapComponent } from '../../../../shared/ui/swap/swap.component';
 export class ProductShowcaseComponent {
   readonly title = input.required<string>();
   readonly products = input.required<Product[] | null>();
-  readonly query = input<Record<string, string | number>>({});
+  /** Filtros do "Ver todas"; `null` esconde o link. */
+  readonly query = input<Record<string, string | number> | null>({});
   readonly add = output<Product>();
 }

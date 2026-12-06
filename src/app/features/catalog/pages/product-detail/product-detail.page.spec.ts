@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ProductDetailPage } from './product-detail.page';
@@ -21,5 +21,11 @@ describe('ProductDetailPage', () => {
 
   it('deve renderizar', () => {
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('busca os relacionados no endpoint próprio do produto', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const req = http.expectOne((r) => r.url.endsWith('/products/1/related'));
+    expect(req.request.params.get('limit')).toBe('8');
   });
 });

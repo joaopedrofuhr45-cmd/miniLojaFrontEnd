@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { Page } from '../../../shared/models/page';
 import { Product } from '../../../shared/models/product';
+import { Showcase } from '../../../shared/models/showcase';
 
 export type ProductSort = 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'best_sellers';
 
@@ -35,4 +36,12 @@ export class ProductsApi {
   }
 
   get(id: number) { return this.http.get<Product>(`${this.url}/${id}`); }
+
+  /** Vitrine da home: o back decide quantas seções (até 15) e quais viram carrossel. */
+  showcase() { return this.http.get<Showcase>(`${this.url}/showcase`); }
+
+  /** Produtos de verdade relacionados ao `id`; lista vazia se não houver nenhum. */
+  related(id: number, limit = 8) {
+    return this.http.get<Product[]>(`${this.url}/${id}/related`, { params: new HttpParams().set('limit', limit) });
+  }
 }

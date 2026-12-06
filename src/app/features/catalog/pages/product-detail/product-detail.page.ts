@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, filter, map, Observable, of, startWith, switchMap } from 'rxjs';
+import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { CartStore } from '../../../cart/services/cart.store';
 import { ProductsApi } from '../../services/products.api';
 import { Product } from '../../../../shared/models/product';
@@ -41,14 +41,13 @@ export class ProductDetailPage {
     { initialValue: { status: 'loading' } as State },
   );
 
-  private readonly sameCategory = toSignal(
-    toObservable(computed(() => { const s = this.state(); return s.status === 'ok' ? s.product.category.id : null; })).pipe(
-      filter((c): c is number => c !== null),
-      switchMap((category) => this.api.list({ category, size: 5 }).pipe(map((p) => p.content), catchError(() => of([] as Product[])))),
+  /** Só o que o back considera parente (mesmo tipo de peça ou categoria); sem parente = lista vazia = sem seção. */
+  protected readonly related = toSignal(
+    toObservable(computed(() => Number(this.id()))).pipe(
+      switchMap((id) => this.api.related(id, 8).pipe(catchError(() => of([] as Product[])), startWith([] as Product[]))),
     ),
     { initialValue: [] as Product[] },
   );
-  protected readonly related = computed(() => this.sameCategory().filter((p) => p.id !== Number(this.id())).slice(0, 4));
 
   protected shortName(p: Product): string { return p.name.split(' · ')[0]; }
   protected paragraphs(p: Product): string[] { return p.description.split(/\n{2,}/).filter(Boolean); }
