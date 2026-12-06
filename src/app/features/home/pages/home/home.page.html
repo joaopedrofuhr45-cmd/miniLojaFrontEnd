@@ -1,18 +1,22 @@
-<div class="container page">
-  <app-hero-banner />
-  <app-benefits-strip />
-  <h2 class="section-title">Navegue por categoria</h2>
-  <app-category-shortcuts [categories]="categories()" />
-  @if (sections(); as list) {
-    @for (s of list; track s.key) {
-      @if (s.layout === 'carousel') {
-        <app-product-carousel [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
-      } @else {
-        <app-product-showcase [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+<app-hero-cover />
+<!-- o resto da home sobe por cima da capa (que fica parada) -->
+<div class="curtain">
+  <div class="container page">
+    <app-hero-banner />
+    <app-benefits-strip />
+    <h2 class="section-title">Navegue por categoria</h2>
+    <app-category-shortcuts [categories]="categories()" />
+    @if (sections(); as list) {
+      @for (s of list; track s.key) {
+        @if (s.layout === 'carousel') {
+          <app-product-carousel [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+        } @else {
+          <app-product-showcase [title]="s.title" [products]="s.products" [query]="query(s)" (add)="cart.add($event)" />
+        }
       }
+    } @else {
+      <app-product-showcase title="Carregando vitrine" [products]="null" [query]="null" />
+      <app-product-carousel title="Carregando vitrine" [products]="null" />
     }
-  } @else {
-    <app-product-showcase title="Carregando vitrine" [products]="null" [query]="null" />
-    <app-product-carousel title="Carregando vitrine" [products]="null" />
-  }
+  </div>
 </div>

@@ -13,7 +13,10 @@ article {
 }
 article:hover {
   transform: translateY(-6px);
-  box-shadow: 0 14px 30px rgba(11, 63, 60, 0.18);
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--cta),
+    0 14px 30px rgba(0, 0, 0, 0.28);
 }
 /* a imagem aproxima e o título muda de cor */
 .media {

@@ -9,6 +9,7 @@ import { ShowcaseSection } from '../../../../shared/models/showcase';
 import { BenefitsStripComponent } from '../../components/benefits-strip/benefits-strip.component';
 import { CategoryShortcutsComponent } from '../../components/category-shortcuts/category-shortcuts.component';
 import { HeroBannerComponent } from '../../components/hero-banner/hero-banner.component';
+import { HeroCoverComponent } from '../../components/hero-cover/hero-cover.component';
 import { ProductCarouselComponent } from '../../components/product-carousel/product-carousel.component';
 import { ProductShowcaseComponent } from '../../components/product-showcase/product-showcase.component';
 
@@ -28,8 +29,21 @@ export function catalogQuery(s: ShowcaseSection): Record<string, string | number
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
+  imports: [HeroCoverComponent, HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
   templateUrl: './home.page.html',
+  styles: `
+    :host {
+      display: block;
+    }
+    /* cobre a capa sticky: precisa de fundo opaco e ficar acima dela */
+    .curtain {
+      position: relative;
+      z-index: 1;
+      background: var(--bg);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.3);
+    }
+  `,
 })
 export class HomePage {
   private readonly api = inject(ProductsApi);
