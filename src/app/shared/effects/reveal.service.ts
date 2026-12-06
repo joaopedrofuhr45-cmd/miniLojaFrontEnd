@@ -50,7 +50,7 @@ export class RevealService {
           setTimeout(() => {
             el.classList.remove('rv', 'rv-in');
             el.style.removeProperty('--rv-delay');
-          }, delay + 600);
+          }, delay + 900);
         });
       },
       { threshold: 0.1, rootMargin: '0px 0px -5% 0px' },

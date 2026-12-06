@@ -1,8 +1,7 @@
-<app-hero-cover />
-<!-- o resto da home sobe por cima da capa (que fica parada) -->
+<!-- banner grande: fica parado e o resto da home sobe por cima dele -->
+<app-hero-banner [products]="bannerProducts()" />
 <div class="curtain">
   <div class="container page">
-    <app-hero-banner [products]="bannerProducts()" />
     <app-benefits-strip />
     <h2 class="section-title">Navegue por categoria</h2>
     <app-category-shortcuts [categories]="categories()" />
