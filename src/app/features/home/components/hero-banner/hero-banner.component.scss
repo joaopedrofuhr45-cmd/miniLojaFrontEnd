@@ -1,28 +1,32 @@
+/* fica parado logo abaixo do header (72px) enquanto o resto da home sobe por cima (z-index menor que o da cortina) */
+:host {
+  position: sticky;
+  top: 72px;
+  display: block;
+}
+
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
   align-items: center;
-  min-height: 300px;
-  padding: 40px 64px 48px;
-  border-radius: 12px;
+  height: max(540px, calc(100svh - 140px));
+  padding: 0 clamp(24px, 6.7vw, 96px);
   overflow: hidden;
   color: var(--ink);
   isolation: isolate;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
-/* camadas de cor: o degradê desliza com o scroll e o slide ativo aparece com fade */
+/* camadas de cor: o slide ativo aparece com fade */
 .bg {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: -3;
   opacity: 0;
-  right: -40%; /* camada mais larga que o banner: dá folga para o degradê deslizar */
+  background: var(--bg-dark);
   transition: opacity 1s ease;
 }
-.bg {
-  background: var(--bg-dark);
+.bg.on {
+  opacity: 1;
 }
 :host-context([data-theme='light']) .bg {
   background: var(--bg-light);
@@ -30,106 +34,195 @@
 :host-context([data-theme='light']) .tag {
   background: rgba(35, 43, 32, 0.1);
 }
-:host-context([data-theme='light']) .glow {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), transparent);
+:host-context([data-theme='light']) .ghost {
+  box-shadow: inset 0 0 0 1.5px rgba(35, 43, 32, 0.4);
 }
 :host-context([data-theme='light']) .dots button {
   background: rgba(35, 43, 32, 0.28);
 }
-.bg.on {
-  opacity: 1;
+:host-context([data-theme='light']) .arrow {
+  background: rgba(35, 43, 32, 0.4);
+}
+:host-context([data-theme='light']) .tile.bgt {
+  opacity: 0.45;
 }
 /* brilho que passeia atrás do texto */
 .glow {
   position: absolute;
-  z-index: -1;
-  width: 420px;
-  height: 420px;
-  left: -120px;
-  top: -160px;
+  z-index: -2;
+  width: 560px;
+  height: 560px;
+  left: -160px;
+  top: -200px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.18), transparent);
+  pointer-events: none;
+}
+/* escurece conforme a página sobe por cima (ver @supports abaixo) */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #0b0f0a;
+  opacity: 0;
   pointer-events: none;
 }
 
+/* ---------- texto ---------- */
 .copy {
+  position: relative;
+  z-index: 4;
   display: grid;
-  gap: 14px;
+  gap: 18px;
   justify-items: start;
+  max-width: min(640px, 52%);
 }
 .tag {
-  padding: 4px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  font-size: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 h1 {
-  font-size: 40px;
-  line-height: 1.08;
+  font-size: clamp(40px, 5.3vw, 76px);
+  line-height: 1;
   font-weight: 800;
-  letter-spacing: -0.025em;
-  max-width: 460px;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
+h1 em {
+  font-style: normal;
+  color: var(--cta);
+}
 p {
-  max-width: 420px;
+  max-width: 440px;
+  font-size: clamp(15px, 1.25vw, 18px);
   opacity: 0.95;
 }
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 26px;
+  min-height: 48px;
+  border-radius: 8px;
+  color: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1.5px var(--cta);
+}
 
+/* ---------- arte: fotos dos produtos ---------- */
 .art {
-  position: relative;
-  height: 240px;
-}
-/* fotos dos produtos em cartões inclinados */
-.sq {
   position: absolute;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32);
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.a {
-  width: 150px;
-  height: 190px;
-  top: 6px;
-  left: 14%;
-  rotate: -6deg;
-}
-.b {
-  width: 150px;
-  height: 190px;
-  top: 26px;
-  left: 46%;
-  rotate: 5deg;
-}
-.c {
-  width: 120px;
-  height: 120px;
-  top: 118px;
-  left: 31%;
-  rotate: -2deg;
+  inset: 0;
   z-index: 1;
 }
+.tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.tile > ui-product-thumb {
+  position: absolute;
+  inset: 0;
+}
+/* silhuetas (quando o produto ainda não tem foto) */
+.tile > svg {
+  width: 60%;
+  height: 60%;
+  fill: rgba(255, 255, 255, 0.34);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+/* fundo: mesmas fotos, escurecidas e sem borda */
+.bgt {
+  opacity: 0.26;
+  filter: saturate(0.85);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+}
+.t0 { left: 38%; top: -4%; width: min(20vw, 290px); aspect-ratio: 4 / 5; rotate: -8deg; }
+.t1 { left: 62%; top: 2%; width: min(17vw, 250px); aspect-ratio: 5 / 7; rotate: 7deg; }
+.t2 { left: 84%; top: -2%; width: min(20vw, 290px); aspect-ratio: 1; rotate: -5deg; }
+.t3 { left: 47%; top: 66%; width: min(18vw, 260px); aspect-ratio: 1; rotate: 6deg; }
+.t4 { left: 80%; top: 58%; width: min(19vw, 280px); aspect-ratio: 5 / 7; rotate: -6deg; }
+/* frente: 3 cartões grandes e inclinados com borda branca */
+.main {
+  border: 4px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.45);
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.m0 { left: 51%; top: 15%; width: min(23vw, 340px); aspect-ratio: 3 / 4; rotate: -6deg; z-index: 1; }
+.m1 { left: 70%; top: 20%; width: min(21vw, 310px); aspect-ratio: 5 / 7; rotate: 5deg; z-index: 2; }
+.m2 { left: 61%; top: 54%; width: min(19vw, 280px); aspect-ratio: 1; rotate: -3deg; z-index: 3; }
+.off,
+.price {
+  position: absolute;
+  z-index: 2;
+  border-radius: 999px;
+  background: var(--cta);
+  color: var(--on-brand, #1b211a);
+  font-weight: 700;
+  font-size: clamp(11px, 1vw, 15px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.off {
+  right: 10px;
+  bottom: 10px;
+  padding: 6px 12px;
+}
+/* preço no topo: o cartão da frente cobre a parte de baixo dos outros */
+.price {
+  left: 10px;
+  top: 10px;
+  max-width: calc(100% - 20px);
+  padding: 7px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.price b {
+  font-weight: 700;
+  opacity: 0.8;
+}
+.price b::after {
+  content: ' ·';
+}
 
-/* setas nas laterais: aparecem com o mouse no banner */
+/* ---------- controles ---------- */
 .arrow {
   position: absolute;
   top: 50%;
-  z-index: 2;
+  z-index: 6;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
   border: 0;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.4);
   color: #fff;
-  opacity: 0;
+  opacity: 0.75;
   cursor: pointer;
   transition:
     opacity 0.25s,
@@ -137,10 +230,10 @@ p {
     transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .prev {
-  left: 12px;
+  left: 20px;
 }
 .next {
-  right: 12px;
+  right: 20px;
 }
 .hero:hover .arrow,
 .arrow:focus-visible {
@@ -148,30 +241,29 @@ p {
 }
 .arrow:hover {
   background: var(--cta);
-  color: var(--on-brand);
+  color: var(--on-brand, #1b211a);
   transform: scale(1.1);
-}
-:host-context([data-theme='light']) .arrow {
-  background: rgba(35, 43, 32, 0.35);
 }
 
 .dots {
   position: absolute;
-  bottom: 14px;
-  left: 50%;
+  bottom: 34px;
+  left: clamp(24px, 6.7vw, 96px);
+  z-index: 6;
   display: flex;
-  gap: 8px;
-  transform: translateX(-50%);
+  align-items: center;
+  gap: 10px;
 }
 .dots button {
   position: relative;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   padding: 0;
   overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
   transition:
     width 0.4s cubic-bezier(0.3, 1.4, 0.5, 1),
     background 0.2s;
@@ -180,14 +272,14 @@ p {
   background: rgba(255, 255, 255, 0.8);
 }
 .dots button.on {
-  width: 34px;
-  background: rgba(255, 255, 255, 0.4);
+  width: 46px;
+  background: rgba(255, 255, 255, 0.35);
 }
 /* barrinha que enche até o próximo slide */
 .fill {
   position: absolute;
   inset: 0;
-  background: var(--surface);
+  background: var(--cta);
   transform-origin: left;
   transform: scaleX(0);
   animation: fill linear forwards;
@@ -195,9 +287,18 @@ p {
 .paused .fill {
   animation-play-state: paused;
 }
+.count {
+  position: absolute;
+  bottom: 30px;
+  right: clamp(24px, 6.7vw, 96px);
+  z-index: 6;
+  font-size: 13px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  /* entrada orquestrada do texto a cada slide */
+  /* entrada orquestrada do texto e da arte a cada slide */
   .copy > * {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
@@ -213,61 +314,83 @@ p {
   .glow {
     animation: drift 14s ease-in-out infinite alternate;
   }
-  /* a arte entra inteira a cada slide (os cartões em si ficam livres pro efeito de scroll) */
   .art {
-    animation: photo-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
+    animation: photo-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
   }
-  .sq:hover {
-    transform: scale(1.06);
+  .main:hover {
+    transform: scale(1.04);
   }
 }
 
-/* atrelado ao scroll e executado pelo compositor (sem JS): o degradê desliza e os cubos sobem em
-   velocidades diferentes. Onde não há suporte, o banner só fica parado. */
+/* atrelado ao scroll e executado pelo compositor (sem JS): a página sobe por cima, o banner escurece,
+   o texto encolhe e os cartões se afastam em velocidades diferentes. Onde não há suporte, o banner só fica parado. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bg,
-    .sq {
+    .hero::after {
+      animation: dim linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 600px;
+      animation-range: 0 85svh;
+    }
+    .copy {
+      animation: recede linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70svh;
+    }
+    .m0,
+    .m1,
+    .m2,
+    .bgt {
+      animation-timeline: scroll(root);
+      animation-range: 0 85svh;
       animation-fill-mode: both;
       animation-timing-function: linear;
     }
-    .bg {
-      animation-name: slide-bg;
-    }
-    .a {
+    .m0 {
       animation-name: par-a;
     }
-    .b {
+    .m1 {
       animation-name: par-b;
     }
-    .c {
+    .m2 {
       animation-name: par-c;
+    }
+    .bgt {
+      animation-name: par-bg;
     }
   }
 }
-@keyframes slide-bg {
+@keyframes dim {
   to {
-    transform: translate3d(-28%, 0, 0);
+    opacity: 0.7;
+  }
+}
+@keyframes recede {
+  to {
+    opacity: 0.15;
+    scale: 0.9;
+    translate: 0 -40px;
   }
 }
 @keyframes par-a {
   to {
-    translate: 0 -34px;
+    translate: -30px -90px;
   }
 }
 @keyframes par-b {
   to {
-    translate: 0 26px;
+    translate: 40px 60px;
   }
 }
 @keyframes par-c {
   to {
-    translate: 0 -58px;
+    translate: -20px -140px;
   }
 }
-
+@keyframes par-bg {
+  to {
+    translate: 0 -60px;
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;
@@ -277,7 +400,7 @@ p {
 @keyframes photo-in {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.92);
+    transform: translateY(26px) scale(0.96);
   }
 }
 @keyframes drift {
@@ -291,18 +414,35 @@ p {
   }
 }
 
+@media (max-width: 960px) {
+  .copy {
+    max-width: 62%;
+  }
+  .m0 { left: 58%; }
+  .m1 { left: 76%; }
+  .m2 { left: 66%; }
+}
 @media (max-width: 768px) {
   .hero {
-    grid-template-columns: 1fr;
-    padding: 28px 20px 40px;
+    height: max(560px, calc(100svh - 140px));
+    align-items: end;
+    padding-bottom: 96px;
   }
-  .arrow {
+  .copy {
+    max-width: 100%;
+  }
+  .arrow,
+  .bgt {
     display: none;
   }
-  h1 {
-    font-size: 28px;
-  }
+  /* no celular as fotos viram um fundo suave atrás do texto */
   .art {
+    opacity: 0.4;
+  }
+  .m0 { left: 8%; top: 4%; width: 44vw; }
+  .m1 { left: 52%; top: 8%; width: 40vw; }
+  .m2 { display: none; }
+  .count {
     display: none;
   }
 }

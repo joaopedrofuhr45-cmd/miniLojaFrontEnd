@@ -11,7 +11,6 @@ import { ShowcaseSection } from '../../../../shared/models/showcase';
 import { BenefitsStripComponent } from '../../components/benefits-strip/benefits-strip.component';
 import { CategoryShortcutsComponent } from '../../components/category-shortcuts/category-shortcuts.component';
 import { HeroBannerComponent } from '../../components/hero-banner/hero-banner.component';
-import { HeroCoverComponent } from '../../components/hero-cover/hero-cover.component';
 import { ProductCarouselComponent } from '../../components/product-carousel/product-carousel.component';
 import { ProductShowcaseComponent } from '../../components/product-showcase/product-showcase.component';
 
@@ -31,13 +30,13 @@ export function catalogQuery(s: ShowcaseSection): Record<string, string | number
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [NgTemplateOutlet, HeroCoverComponent, HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
+  imports: [NgTemplateOutlet, HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
   templateUrl: './home.page.html',
   styles: `
     :host {
       display: block;
     }
-    /* cobre a capa sticky: precisa de fundo opaco e ficar acima dela */
+    /* cobre o banner sticky: precisa de fundo opaco e ficar acima dele */
     .curtain {
       position: relative;
       z-index: 1;
