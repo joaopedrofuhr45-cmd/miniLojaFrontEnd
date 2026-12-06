@@ -1,2 +1,4 @@
-@if (imageUrl()) { <img [src]="imageUrl()" [alt]="alt()" /> }
+@if (imageUrl()) {
+  <img [src]="src()" [attr.srcset]="srcset()" [attr.sizes]="srcset() ? sizes() : null" [alt]="alt()" loading="lazy" decoding="async" />
+}
 @else { <ui-icon name="cube" [size]="iconSize()" [stroke]="1.5" /> }

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
@@ -29,7 +30,7 @@ export function catalogQuery(s: ShowcaseSection): Record<string, string | number
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [HeroCoverComponent, HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
+  imports: [NgTemplateOutlet, HeroCoverComponent, HeroBannerComponent, BenefitsStripComponent, CategoryShortcutsComponent, ProductShowcaseComponent, ProductCarouselComponent],
   templateUrl: './home.page.html',
   styles: `
     :host {
