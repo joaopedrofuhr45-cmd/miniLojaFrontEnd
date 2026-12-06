@@ -2,7 +2,7 @@ ul {
   display: flex;
   justify-content: space-around;
   gap: 16px;
-  padding: 20px;
+  padding: 24px 20px;
   overflow-x: auto;
 }
 a {
@@ -14,11 +14,31 @@ a {
   white-space: nowrap;
 }
 .circle {
-  display: block;
-  width: 60px;
-  height: 60px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  overflow: hidden;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.circle[data-hue='1'],
+.circle[data-hue='3'] {
+  background: rgba(227, 154, 106, 0.16);
+  color: var(--cta);
+}
+.circle svg {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+a:hover .circle svg {
+  transform: rotate(8deg) scale(1.08);
 }
 
 /* o círculo sobe, ganha anel e o texto muda de cor */

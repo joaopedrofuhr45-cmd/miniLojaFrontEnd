@@ -1,7 +1,9 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Product } from '../../../../shared/models/product';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
+import { ProductThumbComponent } from '../../../../shared/ui/product-thumb/product-thumb.component';
 
 interface Slide { tag: string; title: string; text: string; cta: string; hover: string; query: Record<string, string | number>; bg: string; bgLight: string; }
 
@@ -17,11 +19,13 @@ const AUTOPLAY_MS = 6500;
 @Component({
   selector: 'app-hero-banner',
   standalone: true,
-  imports: [RouterLink, ButtonComponent, IconComponent],
+  imports: [RouterLink, ButtonComponent, IconComponent, ProductThumbComponent],
   templateUrl: './hero-banner.component.html',
   styleUrl: './hero-banner.component.scss',
 })
 export class HeroBannerComponent {
+  /** Produtos da vitrine: as fotos deles viram a arte do banner (sem fotos, aparece o placeholder). */
+  readonly products = input<Product[]>([]);
   protected readonly slides = SLIDES;
   protected readonly autoplayMs = AUTOPLAY_MS;
   protected readonly i = signal(0);
@@ -36,7 +40,18 @@ export class HeroBannerComponent {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
+  /** 3 fotos por slide, trocando de produtos a cada slide. */
+  protected readonly photos = computed(() => {
+    const withImg = this.products().filter((p) => p.imageUrl);
+    return [0, 1, 2].map((k) => {
+      const p = withImg.length ? withImg[(this.i() * 3 + k) % withImg.length] : null;
+      return { id: p?.id ?? k + 1, imageUrl: p?.imageUrl ?? null, name: p?.name ?? '' };
+    });
+  });
+
   protected slide(): Slide { return SLIDES[this.i()]; }
+
+  protected step(d: -1 | 1): void { this.i.update((n) => (n + d + SLIDES.length) % SLIDES.length); }
 
   protected go(n: number): void { this.i.set(n); }
 }

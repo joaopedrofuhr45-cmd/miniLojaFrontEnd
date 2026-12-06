@@ -11,7 +11,9 @@
   height: max(420px, calc(100svh - 144px));
   overflow: hidden;
   isolation: isolate;
-  background: var(--surface-2);
+  background:
+    radial-gradient(60% 50% at 50% 45%, var(--brand-soft), transparent 70%),
+    var(--surface-2);
   color: var(--ink);
   text-align: center;
 }
@@ -31,8 +33,8 @@
 }
 .piece path {
   fill: var(--surface);
-  stroke: var(--line-strong);
-  stroke-width: 1.4;
+  stroke: var(--brand);
+  stroke-width: 1.8;
   stroke-linejoin: round;
 }
 /* um traço de destaque em algumas peças */
@@ -40,7 +42,7 @@
   stroke: var(--cta);
 }
 .piece:nth-child(3n + 2) path {
-  stroke: var(--brand);
+  stroke: var(--line-strong);
 }
 
 .copy {
@@ -106,31 +108,42 @@ p {
    Onde não há suporte, a capa só fica parada. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .copy,
+    /* tudo acompanha a cortina subindo: o texto encolhe e escurece até ser coberto (sem faixa vazia) */
+    .copy {
+      animation: recede linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75svh;
+    }
     .hint {
       animation: fade-away linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 55svh;
+      animation-range: 0 18svh;
     }
     .piece {
       animation: scatter linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 85svh;
+      animation-range: 0 90svh;
     }
   }
 }
 
+@keyframes recede {
+  to {
+    opacity: 0.12;
+    scale: 0.88;
+    translate: 0 -40px;
+  }
+}
 @keyframes fade-away {
   to {
     opacity: 0;
-    translate: 0 -36px;
   }
 }
 @keyframes scatter {
   to {
     translate: var(--dx) var(--dy);
     rotate: var(--dr);
-    opacity: 0;
+    opacity: 0.15;
   }
 }
 @keyframes rise {

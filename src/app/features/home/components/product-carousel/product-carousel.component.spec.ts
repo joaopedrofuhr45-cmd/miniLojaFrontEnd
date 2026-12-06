@@ -43,4 +43,13 @@ describe('ProductCarouselComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a.all')).not.toBeNull();
   });
+
+  it('tem setas laterais e a seta de voltar na primeira página não fica desabilitada (vai pro fim)', () => {
+    fixture.componentRef.setInput('products', [product(1), product(2)]);
+    fixture.detectChanges();
+    const prev = fixture.nativeElement.querySelector('button.prev') as HTMLButtonElement;
+    const next = fixture.nativeElement.querySelector('button.next') as HTMLButtonElement;
+    expect(prev.disabled).toBeFalse();
+    expect(next.disabled).toBeFalse();
+  });
 });

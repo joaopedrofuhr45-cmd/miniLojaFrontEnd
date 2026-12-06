@@ -1,20 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ThemeService } from '../../../../core/theme/theme.service';
+import { CLOTHING_SHAPES as SHAPES, ClothingShape } from '../../../../shared/ui/clothing/clothing-shapes';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 
-/** Silhuetas simples de roupa (viewBox 100x100). Cada uma pode ter mais de um traçado. */
-const SHAPES = {
-  tee: ['M30 12L12 24L20 38L30 33V88H70V33L80 38L88 24L70 12Q50 24 30 12Z'],
-  hood: ['M32 12L8 62L20 68L32 42V90H68V42L80 68L92 62L68 12Q50 26 32 12Z', 'M50 26V90'],
-  pants: ['M30 8H70L74 92H56L50 36L44 92H26Z'],
-  dress: ['M38 8H62L58 36L80 92H20L42 36Z'],
-  cap: ['M14 62Q14 28 50 28Q86 28 86 62L96 66V72H14Z'],
-  shorts: ['M28 20H72L76 70H54L50 44L46 70H24Z'],
-  beanie: ['M22 66Q22 24 50 24Q78 24 78 66Z', 'M18 66H82V78H18Z'],
-} as const;
-
-type Shape = keyof typeof SHAPES;
+type Shape = ClothingShape;
 
 /** x/y em %, size em px, rot = posição de repouso; dx/dy/dr = para onde a peça vai ao rolar. */
 interface Spot { shape: Shape; x: number; y: number; size: number; rot: number; dx: number; dy: number; dr: number; }

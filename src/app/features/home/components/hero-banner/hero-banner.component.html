@@ -23,11 +23,19 @@
     </div>
   }
 
-  <div class="art" aria-hidden="true">
-    <span class="sq a"><span class="ico"><ui-icon name="cube" [size]="44" [stroke]="1.4" /></span></span>
-    <span class="sq b"><span class="ico"><ui-icon name="cube" [size]="44" [stroke]="1.4" /></span></span>
-    <span class="sq c"><span class="ico"><ui-icon name="cube" [size]="44" [stroke]="1.4" /></span></span>
-  </div>
+  <!-- recriado a cada slide: as fotos entram de novo -->
+  @for (s of [slide()]; track s.tag) {
+    <div class="art" aria-hidden="true">
+      @for (ph of photos(); track k; let k = $index) {
+        <span class="sq" [class.a]="k === 0" [class.b]="k === 1" [class.c]="k === 2">
+          <ui-product-thumb [seed]="ph.id" [imageUrl]="ph.imageUrl" [alt]="ph.name" [iconSize]="60" />
+        </span>
+      }
+    </div>
+  }
+
+  <button type="button" class="arrow prev" aria-label="Slide anterior" (click)="step(-1)"><ui-icon name="chevron-left" [size]="22" /></button>
+  <button type="button" class="arrow next" aria-label="Próximo slide" (click)="step(1)"><ui-icon name="chevron-right" [size]="22" /></button>
 
   <div class="dots">
     @for (s of slides; track s.tag; let n = $index) {
