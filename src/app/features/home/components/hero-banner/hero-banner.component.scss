@@ -3,8 +3,8 @@
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
-  min-height: 240px;
-  padding: 36px 42px;
+  min-height: 300px;
+  padding: 40px 64px 48px;
   border-radius: 12px;
   overflow: hidden;
   color: var(--ink);
@@ -80,41 +80,79 @@ p {
 
 .art {
   position: relative;
-  height: 190px;
+  height: 240px;
 }
+/* fotos dos produtos em cartões inclinados */
 .sq {
   position: absolute;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
+  background: var(--surface);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32);
+  border: 3px solid rgba(255, 255, 255, 0.9);
   transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.ico {
-  display: grid;
-  place-items: center;
-}
 .a {
-  width: 116px;
-  height: 116px;
-  top: 0;
-  left: 22%;
-  color: #e39a6a;
+  width: 150px;
+  height: 190px;
+  top: 6px;
+  left: 14%;
+  rotate: -6deg;
 }
 .b {
-  width: 116px;
-  height: 116px;
-  top: 28px;
-  left: 52%;
-  color: #7c8f6e;
+  width: 150px;
+  height: 190px;
+  top: 26px;
+  left: 46%;
+  rotate: 5deg;
 }
 .c {
-  width: 96px;
-  height: 96px;
-  top: 88px;
-  left: 32%;
-  color: #efebdd;
+  width: 120px;
+  height: 120px;
+  top: 118px;
+  left: 31%;
+  rotate: -2deg;
+  z-index: 1;
+}
+
+/* setas nas laterais: aparecem com o mouse no banner */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.25s,
+    background 0.2s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.prev {
+  left: 12px;
+}
+.next {
+  right: 12px;
+}
+.hero:hover .arrow,
+.arrow:focus-visible {
+  opacity: 1;
+}
+.arrow:hover {
+  background: var(--cta);
+  color: var(--on-brand);
+  transform: scale(1.1);
+}
+:host-context([data-theme='light']) .arrow {
+  background: rgba(35, 43, 32, 0.35);
 }
 
 .dots {
@@ -175,17 +213,12 @@ p {
   .glow {
     animation: drift 14s ease-in-out infinite alternate;
   }
+  /* a arte entra inteira a cada slide (os cartões em si ficam livres pro efeito de scroll) */
+  .art {
+    animation: photo-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
+  }
   .sq:hover {
-    transform: scale(1.1) rotate(-6deg);
-  }
-  .ico {
-    animation: float 5s ease-in-out infinite;
-  }
-  .b .ico {
-    animation-delay: -1.7s;
-  }
-  .c .ico {
-    animation-delay: -3.2s;
+    transform: scale(1.06);
   }
 }
 
@@ -241,9 +274,10 @@ p {
     transform: translateY(22px);
   }
 }
-@keyframes float {
-  50% {
-    transform: translateY(-9px) rotate(4deg);
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.92);
   }
 }
 @keyframes drift {
@@ -261,6 +295,9 @@ p {
   .hero {
     grid-template-columns: 1fr;
     padding: 28px 20px 40px;
+  }
+  .arrow {
+    display: none;
   }
   h1 {
     font-size: 28px;

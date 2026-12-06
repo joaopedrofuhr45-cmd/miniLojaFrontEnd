@@ -1,5 +1,6 @@
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -8,11 +9,6 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-}
-.tools {
-  display: flex;
-  align-items: center;
-  gap: 14px;
 }
 .all {
   display: inline-flex;
@@ -28,30 +24,67 @@
 .all:hover .arr {
   transform: translateX(5px);
 }
-.arrows {
-  display: flex;
-  gap: 6px;
+.stage {
+  position: relative;
+  min-width: 0;
 }
+/* setas redondas nas laterais, só aparecem com o mouse em cima (desktop) */
 .nav {
+  position: absolute;
+  top: 38%;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid var(--line, rgba(0, 0, 0, 0.15));
-  background: var(--surface, #fff);
-  color: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
   cursor: pointer;
   transition:
-    opacity 0.2s,
-    transform 0.2s;
+    opacity 0.25s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background 0.2s;
 }
-.nav:hover:not(:disabled) {
-  transform: scale(1.08);
+.prev {
+  left: -14px;
 }
-.nav:disabled {
-  opacity: 0.35;
-  cursor: default;
+.next {
+  right: -14px;
+}
+.stage:hover .nav,
+.nav:focus-visible {
+  opacity: 1;
+}
+.nav:hover {
+  background: var(--cta);
+  color: var(--on-brand);
+  transform: scale(1.1);
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition:
+    width 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    background 0.2s;
+}
+.dots button.on {
+  width: 26px;
+  background: var(--cta);
 }
 .track {
   display: flex;
@@ -75,17 +108,18 @@
   .slide {
     flex-basis: calc((100% - 16px) / 2);
   }
-  .arrows {
+  .nav {
     display: none; /* no toque rola com o dedo */
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .arr,
-  .nav {
+  .nav,
+  .dots button {
     transition: none;
   }
   .all:hover .arr,
-  .nav:hover:not(:disabled) {
+  .nav:hover {
     transform: none;
   }
 }

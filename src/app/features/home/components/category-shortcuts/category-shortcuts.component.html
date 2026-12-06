@@ -2,7 +2,9 @@
   @for (s of shortcuts(); track s.label) {
     <li>
       <a routerLink="/catalogo" [queryParams]="s.query">
-        <span class="circle"><ui-product-thumb [seed]="s.tint" [iconSize]="30" /></span>
+        <span class="circle" [attr.data-hue]="s.hue">
+          <svg viewBox="0 0 100 100" aria-hidden="true">@for (d of s.paths; track $index) { <path [attr.d]="d" /> }</svg>
+        </span>
         {{ s.label }}
       </a>
     </li>

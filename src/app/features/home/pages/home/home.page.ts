@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { CartStore } from '../../../cart/services/cart.store';
 import { CategoriesApi } from '../../../catalog/services/categories.api';
 import { ProductsApi } from '../../../catalog/services/products.api';
 import { Category } from '../../../../shared/models/category';
+import { Product } from '../../../../shared/models/product';
 import { ShowcaseSection } from '../../../../shared/models/showcase';
 import { BenefitsStripComponent } from '../../components/benefits-strip/benefits-strip.component';
 import { CategoryShortcutsComponent } from '../../components/category-shortcuts/category-shortcuts.component';
@@ -57,6 +58,12 @@ export class HomePage {
     this.api.showcase().pipe(map((r): ShowcaseSection[] | null => r.sections), catchError(() => of<ShowcaseSection[] | null>([]))),
     { initialValue: null },
   );
+
+  /** Até 9 produtos com foto (sem repetir) pra arte do banner. */
+  protected readonly bannerProducts = computed<Product[]>(() => {
+    const seen = new Set<number>();
+    return (this.sections() ?? []).flatMap((s) => s.products).filter((p) => p.imageUrl && !seen.has(p.id) && !!seen.add(p.id)).slice(0, 9);
+  });
 
   protected readonly query = catalogQuery;
 }
