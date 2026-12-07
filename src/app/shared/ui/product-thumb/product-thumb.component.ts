@@ -15,7 +15,19 @@ const WIDTHS = [160, 320, 480, 800];
 /** Pede ao CDN (Pexels/Unsplash) a imagem já na largura certa; outras URLs ficam como estão. */
 export function resized(url: string, width: number): string {
   if (!/^https:\/\/(images\.pexels\.com|images\.unsplash\.com)\//.test(url)) return url;
-  return /([?&])w=\d+/.test(url) ? url.replace(/([?&])w=\d+/, `$1w=${width}`) : `${url}${url.includes('?') ? '&' : '?'}w=${width}`;
+  const setParam = (value: string, key: string, next: string): string => {
+    const pattern = new RegExp(`([?&])${key}=[^&]*`);
+    return pattern.test(value) ? value.replace(pattern, `$1${key}=${next}`) : `${value}${value.includes('?') ? '&' : '?'}${key}=${next}`;
+  };
+  let optimized = setParam(url, 'w', String(width));
+  if (url.startsWith('https://images.pexels.com/')) {
+    optimized = setParam(optimized, 'auto', 'compress');
+    optimized = setParam(optimized, 'cs', 'tinysrgb');
+  } else {
+    optimized = setParam(optimized, 'auto', 'format');
+    optimized = setParam(optimized, 'q', '80');
+  }
+  return optimized;
 }
 
 /** Mostra a imagem do produto ou, sem imagem, o placeholder colorido com o cubo. */
