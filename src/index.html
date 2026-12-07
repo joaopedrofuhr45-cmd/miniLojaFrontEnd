@@ -10,6 +10,26 @@
   <!-- conexão com o CDN das fotos aberta antes do primeiro pedido de imagem -->
   <link rel="preconnect" href="https://images.pexels.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <!-- visita repetida: baixa as 3 fotos principais do banner antes do Angular iniciar (mesma URL/srcset que o componente usa) -->
+  <script>
+    try {
+      var l = JSON.parse(localStorage.getItem('miniloja.banner') || '[]').slice(0, 3);
+      l.forEach(function (p, n) {
+        var u = p && p.imageUrl;
+        if (!u || u.indexOf('https://images.pexels.com/') !== 0) return;
+        var f = function (w) {
+          var x = u.replace(/([?&])(w|auto|cs)=[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/\?&/, '?').replace(/&&+/g, '&');
+          return x + (x.indexOf('?') < 0 ? '?' : '&') + 'auto=compress&cs=tinysrgb&w=' + w;
+        };
+        var k = document.createElement('link');
+        k.rel = 'preload'; k.as = 'image';
+        k.imageSrcset = [160, 320, 480, 800].map(function (w) { return f(w) + ' ' + w + 'w'; }).join(', ');
+        k.imageSizes = '(max-width: 960px) 50vw, 25vw';
+        if (n === 0) k.fetchPriority = 'high';
+        document.head.appendChild(k);
+      });
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of } from 'rxjs';
+import { catchError, map, of, tap } from 'rxjs';
 import { CartStore } from '../../../cart/services/cart.store';
 import { CategoriesApi } from '../../../catalog/services/categories.api';
 import { ProductsApi } from '../../../catalog/services/products.api';
@@ -25,6 +25,19 @@ export function catalogQuery(s: ShowcaseSection): Record<string, string | number
   if (s.maxPrice !== null) q['ate'] = s.maxPrice;
   if (s.sort) q['ordem'] = ORDEM[s.sort];
   return Object.keys(q).length ? q : null;
+}
+
+const BANNER_CACHE_KEY = 'miniloja.banner';
+
+function loadBannerCache(): Product[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(BANNER_CACHE_KEY) ?? '[]');
+    return Array.isArray(list) ? (list as Product[]) : [];
+  } catch { return []; }
+}
+
+function saveBannerCache(list: Product[]): void {
+  try { if (list.length) localStorage.setItem(BANNER_CACHE_KEY, JSON.stringify(list.slice(0, 9))); } catch { /* storage cheio/bloqueado: segue sem cache */ }
 }
 
 @Component({
@@ -60,8 +73,12 @@ export class HomePage {
 
   /** Busca as fotos do banner em paralelo, sem esperar a API montar todas as seções da home. */
   private readonly bannerApiProducts = toSignal(
-    this.api.banner().pipe(catchError(() => of([] as Product[]))),
-    { initialValue: [] as Product[] },
+    this.api.banner().pipe(
+      tap((list) => saveBannerCache(list)),
+      catchError(() => of([] as Product[])),
+    ),
+    // visita repetida: já começa com os produtos da última vez (as fotos aparecem na hora, vêm do cache do navegador)
+    { initialValue: loadBannerCache() },
   );
 
   /** Até 9 produtos com foto (sem repetir) pra arte do banner. */
