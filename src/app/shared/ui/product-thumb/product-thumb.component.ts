@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
 
 /** [fundo, traço] — o ciclo bate com as telas do Figma (Produto 01 = índigo, 02 = rosa...). */
@@ -32,14 +32,31 @@ export class ProductThumbComponent {
   readonly imageUrl = input<string | null>(null);
   readonly alt = input('');
   readonly iconSize = input(48);
+  /** Imagem do topo da página (banner): carrega já, sem esperar chegar perto da tela (lazy é o padrão). */
+  readonly eager = input(false);
+  readonly fetchPriority = input<'high' | 'low' | 'auto'>('auto');
+  /** 0 = primeira tentativa; 1 = tentando de novo depois de um erro; `failed` = desistiu e mostra o placeholder. */
+  protected readonly attempt = signal(0);
+  protected readonly failed = signal(false);
+  protected readonly loaded = signal(false);
   /** Largura pedida: miniaturas pequenas (carrinho, pedidos) não baixam a foto de 800px. */
   protected readonly width = computed(() => (this.iconSize() <= 40 ? 160 : this.iconSize() >= 100 ? 800 : 480));
-  protected readonly src = computed(() => resized(this.imageUrl() ?? '', this.width()));
+  protected readonly src = computed(() => {
+    const url = resized(this.imageUrl() ?? '', this.width());
+    // na segunda tentativa muda a URL (r=1) para não pegar a resposta com erro do cache
+    return this.attempt() ? `${url}${url.includes('?') ? '&' : '?'}r=${this.attempt()}` : url;
+  });
   protected readonly srcset = computed(() => {
     const url = this.imageUrl() ?? '';
     return resized(url, 160) === url ? null : WIDTHS.map((w) => `${resized(url, w)} ${w}w`).join(', ');
   });
   protected readonly sizes = computed(() =>
     this.width() === 160 ? '96px' : this.width() === 800 ? '(max-width: 960px) 100vw, 60vw' : '(max-width: 960px) 50vw, 25vw');
+  /** Erro de rede ou limite do CDN: tenta mais uma vez depois de 1,2s; se falhar de novo, mostra o placeholder. */
+  protected onError(): void {
+    if (this.attempt() === 0) setTimeout(() => this.attempt.set(1), 1200);
+    else this.failed.set(true);
+  }
+
   protected readonly tint = computed(() => TINTS[(this.seed() - 1 + TINTS.length) % TINTS.length]);
 }

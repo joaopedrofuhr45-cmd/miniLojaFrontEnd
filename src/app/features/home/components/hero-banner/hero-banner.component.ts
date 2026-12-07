@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, NgZone, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../../../shared/models/product';
 import { BrlPipe } from '../../../../shared/pipes/brl/brl.pipe';
@@ -16,15 +16,19 @@ const SLIDES: Slide[] = [
 ];
 
 const AUTOPLAY_MS = 6500;
-
+const MAX_TILES = 9;
 const FALLBACK: ClothingShape[] = ['hood', 'pants', 'shoe', 'tee', 'cap', 'dress', 'shorts', 'beanie'];
 
-interface Photo { id: number; imageUrl: string | null; name: string; price: number | null; off: number; paths: readonly string[]; }
+interface Tile { id: number; imageUrl: string | null; name: string; price: number | null; off: number; paths: readonly string[]; }
 
 /**
- * Banner grande da home (ocupa a tela, fica parado e a página sobe por cima dele): troca sozinho de slide,
- * pausa com mouse/foco. A arte são as fotos dos produtos da vitrine — 3 cartões na frente e 5 escurecidos no fundo;
- * sem foto, entram silhuetas de roupa no lugar.
+ * Banner grande da home (ocupa a tela, fica parado e a página sobe por cima dele): troca sozinho de slide, pausa com mouse/foco.
+ *
+ * Arte: cada produto é UM cartão fixo (a foto é baixada uma vez); a cada slide os cartões só trocam de posição
+ * (3 em destaque, 5 escurecidos ao fundo), com transição de CSS. Sem foto, entram silhuetas de roupa.
+ *
+ * Movimento suave: o scroll e o mouse alimentam variáveis CSS (--p, --mx, --my) com inércia, atualizadas
+ * num requestAnimationFrame fora do Angular (sem detecção de mudanças a cada quadro).
  */
 @Component({
   selector: 'app-hero-banner',
@@ -34,12 +38,15 @@ interface Photo { id: number; imageUrl: string | null; name: string; price: numb
   styleUrl: './hero-banner.component.scss',
 })
 export class HeroBannerComponent {
-  /** Produtos da vitrine: as fotos deles viram a arte do banner (sem fotos, aparece o placeholder). */
+  /** Produtos da vitrine: as fotos deles viram a arte do banner (sem fotos, aparecem silhuetas). */
   readonly products = input<Product[]>([]);
   protected readonly slides = SLIDES;
   protected readonly autoplayMs = AUTOPLAY_MS;
   protected readonly i = signal(0);
   protected readonly paused = signal(false);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly zone = inject(NgZone);
 
   constructor() {
     // autoplay sempre ligado: o "reduzir animações" do Windows desligava o carrossel; as transições já são tratadas no CSS
@@ -47,21 +54,34 @@ export class HeroBannerComponent {
     const timer = setInterval(() => {
       if (!this.paused()) this.i.update((n) => (n + 1) % SLIDES.length);
     }, AUTOPLAY_MS);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => clearInterval(timer));
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.zone.runOutsideAngular(() => this.initMotion(destroy));
+    }
   }
 
-  /** Fotos do slide atual: `main` (3 cartões em destaque) e `bg` (5 ao fundo), trocando de produtos a cada slide. */
-  protected readonly photos = computed(() => {
-    const withImg = this.products().filter((p) => p.imageUrl);
-    const base = this.i() * 3;
-    const pick = (n: number): Photo => {
-      const p = withImg.length ? withImg[(base + n) % withImg.length] : null;
-      const shape = p ? shapeForCategory(p.category.name) : FALLBACK[(base + n) % FALLBACK.length];
-      const off = p?.originalPrice && p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
-      return { id: p?.id ?? n + 1, imageUrl: p?.imageUrl ?? null, name: p?.name ?? '', price: p?.price ?? null, off, paths: CLOTHING_SHAPES[shape] };
-    };
-    return { main: [0, 1, 2].map(pick), bg: [3, 4, 5, 6, 7].map(pick) };
+  /** Um cartão por produto com foto (até 9); sem fotos, 8 silhuetas. */
+  protected readonly tiles = computed<Tile[]>(() => {
+    const withImg = this.products().filter((p) => p.imageUrl).slice(0, MAX_TILES);
+    if (!withImg.length) {
+      return FALLBACK.map((shape, k) => ({ id: k + 1, imageUrl: null, name: '', price: null, off: 0, paths: CLOTHING_SHAPES[shape] }));
+    }
+    return withImg.map((p) => ({
+      id: p.id,
+      imageUrl: p.imageUrl,
+      name: p.name,
+      price: p.price,
+      off: p.originalPrice && p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0,
+      paths: CLOTHING_SHAPES[shapeForCategory(p.category.name)],
+    }));
   });
+
+  /** Posição do cartão `k` no slide atual: 0–2 = destaque, 3–7 = fundo, 8 = escondido. A cada slide todos andam 3 posições. */
+  protected slot(k: number): number {
+    const n = this.tiles().length;
+    return (((k - this.i() * 3) % n) + n) % n;
+  }
 
   /** Título quebrado em [antes, destaque, depois] pra pintar o destaque de laranja. */
   protected titleParts(s: Slide): [string, string, string] {
@@ -69,9 +89,47 @@ export class HeroBannerComponent {
     return at < 0 ? [s.title, '', ''] : [s.title.slice(0, at), s.hl, s.title.slice(at + s.hl.length)];
   }
 
-  protected slide(): Slide { return SLIDES[this.i()]; }
-
   protected step(d: -1 | 1): void { this.i.update((n) => (n + d + SLIDES.length) % SLIDES.length); }
 
   protected go(n: number): void { this.i.set(n); }
+
+  /**
+   * Scroll e mouse com inércia: o alvo muda na hora, o valor mostrado "persegue" o alvo (12% e 8% por quadro).
+   * Assim a roda do mouse (que anda aos solavancos) vira um movimento contínuo. O laço para sozinho quando assenta.
+   */
+  private initMotion(destroy: DestroyRef): void {
+    const el = this.host.nativeElement;
+    let p = 0, tp = 0, mx = 0, tmx = 0, my = 0, tmy = 0, raf = 0;
+    const tick = () => {
+      p += (tp - p) * 0.12;
+      mx += (tmx - mx) * 0.08;
+      my += (tmy - my) * 0.08;
+      const done = Math.abs(tp - p) < 0.0005 && Math.abs(tmx - mx) < 0.001 && Math.abs(tmy - my) < 0.001;
+      if (done) { p = tp; mx = tmx; my = tmy; }
+      el.style.setProperty('--p', p.toFixed(4));
+      el.style.setProperty('--mx', mx.toFixed(4));
+      el.style.setProperty('--my', my.toFixed(4));
+      raf = done ? 0 : requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const onScroll = () => { tp = Math.min(1, window.scrollY / (window.innerHeight * 0.85)); kick(); };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const r = el.getBoundingClientRect();
+      tmx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      tmy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      kick();
+    };
+    const onLeave = () => { tmx = 0; tmy = 0; kick(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave);
+    onScroll();
+    destroy.onDestroy(() => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    });
+  }
 }
