@@ -19,7 +19,7 @@
       <span class="tile" [attr.data-slot]="slot(k)" [class.main]="slot(k) < 3" [style.--fd]="(-k * 1.7) + 's'">
         <span class="fx">
           @if (t.imageUrl) {
-            <ui-product-thumb [seed]="t.id" [imageUrl]="t.imageUrl" [alt]="t.name" [iconSize]="60" [eager]="slot(k) < 3" [fetchPriority]="slot(k) === 0 ? 'high' : slot(k) < 3 ? 'auto' : 'low'" />
+            <ui-product-thumb [seed]="t.id" [imageUrl]="t.imageUrl" [alt]="t.name" [iconSize]="60" [eager]="true" [fetchPriority]="slot(k) === 0 ? 'high' : slot(k) < 3 ? 'auto' : 'low'" />
           } @else {
             <svg viewBox="0 0 100 100">@for (d of t.paths; track $index) { <path [attr.d]="d" /> }</svg>
           }
