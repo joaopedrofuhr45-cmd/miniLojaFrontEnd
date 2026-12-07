@@ -15,7 +15,7 @@ const SLIDES: Slide[] = [
   { tag: 'MENOR PREÇO', title: 'Achados para o seu bolso', hl: 'seu bolso', text: 'Ordene do menor preço e compre sem pesar no orçamento.', cta: 'Ver menores preços', hover: 'Quero pagar menos', query: { ordem: 'menor-preco' }, bg: 'linear-gradient(100deg, #3a2a1e 0%, #6b4a33 50%, #b57a52 100%)', bgLight: 'linear-gradient(100deg, #f7e6d4 0%, #f1d2b2 50%, #e8b98f 100%)' },
 ];
 
-const AUTOPLAY_MS = 6500;
+const AUTOPLAY_MS = 3000;
 const MAX_TILES = 9;
 const FALLBACK: ClothingShape[] = ['hood', 'pants', 'shoe', 'tee', 'cap', 'dress', 'shorts', 'beanie'];
 
