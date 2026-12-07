@@ -58,10 +58,19 @@ export class HomePage {
     { initialValue: null },
   );
 
+  /** Busca as fotos do banner em paralelo, sem esperar a API montar todas as seções da home. */
+  private readonly bannerApiProducts = toSignal(
+    this.api.banner().pipe(catchError(() => of([] as Product[]))),
+    { initialValue: [] as Product[] },
+  );
+
   /** Até 9 produtos com foto (sem repetir) pra arte do banner. */
   protected readonly bannerProducts = computed<Product[]>(() => {
     const seen = new Set<number>();
-    return (this.sections() ?? []).flatMap((s) => s.products).filter((p) => p.imageUrl && !seen.has(p.id) && !!seen.add(p.id)).slice(0, 9);
+    const products = this.bannerApiProducts().length
+      ? this.bannerApiProducts()
+      : (this.sections() ?? []).flatMap((s) => s.products);
+    return products.filter((p) => p.imageUrl && !seen.has(p.id) && !!seen.add(p.id)).slice(0, 9);
   });
 
   protected readonly query = catalogQuery;

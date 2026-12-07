@@ -40,6 +40,9 @@ export class ProductsApi {
   /** Vitrine da home: o back decide quantas seções (até 15) e quais viram carrossel. */
   showcase() { return this.http.get<Showcase>(`${this.url}/showcase`); }
 
+  /** Imagens para o banner; chega sem aguardar a montagem completa da vitrine. */
+  banner() { return this.http.get<Product[]>(`${this.url}/banner`); }
+
   /** Produtos de verdade relacionados ao `id`; lista vazia se não houver nenhum. */
   related(id: number, limit = 8) {
     return this.http.get<Product[]>(`${this.url}/${id}/related`, { params: new HttpParams().set('limit', limit) });
