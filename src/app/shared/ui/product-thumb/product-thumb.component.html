@@ -1,4 +1,9 @@
-@if (imageUrl()) {
-  <img [src]="src()" [attr.srcset]="srcset()" [attr.sizes]="srcset() ? sizes() : null" [alt]="alt()" loading="lazy" decoding="async" />
+@if (imageUrl() && !failed()) {
+  <!-- dois ramos porque o `loading` precisa estar no HTML antes do src para valer -->
+  @if (eager()) {
+    <img [class.ready]="loaded()" [attr.fetchpriority]="fetchPriority()" [src]="src()" [attr.srcset]="attempt() ? null : srcset()" [attr.sizes]="srcset() && !attempt() ? sizes() : null" [alt]="alt()" loading="eager" decoding="async" (load)="loaded.set(true)" (error)="onError()" />
+  } @else {
+    <img [class.ready]="loaded()" [src]="src()" [attr.srcset]="attempt() ? null : srcset()" [attr.sizes]="srcset() && !attempt() ? sizes() : null" [alt]="alt()" loading="lazy" decoding="async" (load)="loaded.set(true)" (error)="onError()" />
+  }
 }
 @else { <ui-icon name="cube" [size]="iconSize()" [stroke]="1.5" /> }

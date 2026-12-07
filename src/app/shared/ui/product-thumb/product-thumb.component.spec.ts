@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ProductThumbComponent, resized } from './product-thumb.component';
 
@@ -37,4 +37,39 @@ describe('ProductThumbComponent', () => {
     expect(resized('https://exemplo.com/foto.jpg', 320)).toBe('https://exemplo.com/foto.jpg');
     expect(resized('https://images.unsplash.com/photo-1?ixlib=rb-4&w=1200', 320)).toContain('w=320');
   });
+
+  it('eager carrega já, com a prioridade pedida', () => {
+    fixture.componentRef.setInput('imageUrl', 'https://images.pexels.com/photos/1/pexels-photo-1.jpeg');
+    fixture.componentRef.setInput('eager', true);
+    fixture.componentRef.setInput('fetchPriority', 'high');
+    fixture.detectChanges();
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+  });
+
+  it('aparece com fade só depois de carregar', () => {
+    fixture.componentRef.setInput('imageUrl', 'https://images.pexels.com/photos/1/pexels-photo-1.jpeg');
+    fixture.detectChanges();
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.classList).not.toContain('ready');
+    img.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(img.classList).toContain('ready');
+  });
+
+  it('se a foto falha tenta de novo uma vez e, falhando de novo, mostra o placeholder', fakeAsync(() => {
+    fixture.componentRef.setInput('imageUrl', 'https://images.pexels.com/photos/1/pexels-photo-1.jpeg');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector('img')!.dispatchEvent(new Event('error'));
+    tick(1200);
+    fixture.detectChanges();
+    const retry = el.querySelector('img')!;
+    expect(retry.getAttribute('src')).toContain('r=1'); // URL diferente: não reaproveita a resposta com erro
+    retry.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('ui-icon')).not.toBeNull();
+  }));
 });

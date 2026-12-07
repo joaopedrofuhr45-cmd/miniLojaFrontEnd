@@ -1,10 +1,15 @@
 /* fica parado logo abaixo do header (72px) enquanto o resto da home sobe por cima (z-index menor que o da cortina) */
 :host {
+  --bgo: 0.26; /* opacidade das fotos do fundo */
   position: sticky;
   top: 72px;
   display: block;
 }
+:host-context([data-theme='light']) {
+  --bgo: 0.45;
+}
 
+/* --p (scroll 0→1), --mx e --my (mouse -1→1) são escritos pelo componente com inércia */
 .hero {
   position: relative;
   display: grid;
@@ -23,7 +28,7 @@
   z-index: -3;
   opacity: 0;
   background: var(--bg-dark);
-  transition: opacity 1s ease;
+  transition: opacity 1.2s ease;
 }
 .bg.on {
   opacity: 1;
@@ -43,9 +48,6 @@
 :host-context([data-theme='light']) .arrow {
   background: rgba(35, 43, 32, 0.4);
 }
-:host-context([data-theme='light']) .tile.bgt {
-  opacity: 0.45;
-}
 /* brilho que passeia atrás do texto */
 .glow {
   position: absolute;
@@ -57,27 +59,63 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.18), transparent);
   pointer-events: none;
+  will-change: transform;
 }
-/* escurece conforme a página sobe por cima (ver @supports abaixo) */
+/* escurece conforme a página sobe por cima */
 .hero::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 5;
   background: #0b0f0a;
-  opacity: 0;
+  opacity: calc(var(--p, 0) * 0.7);
   pointer-events: none;
 }
 
-/* ---------- texto ---------- */
-.copy {
+/* ---------- texto: 3 blocos empilhados, trocam com fade e subida ---------- */
+.copy-wrap {
   position: relative;
   z-index: 4;
   display: grid;
+  max-width: min(640px, 52%);
+  opacity: calc(1 - var(--p, 0) * 0.85);
+  scale: calc(1 - var(--p, 0) * 0.1);
+  translate: 0 calc(var(--p, 0) * -40px);
+  will-change: opacity, scale, translate;
+}
+.copy {
+  grid-area: 1 / 1;
+  display: grid;
   gap: 18px;
   justify-items: start;
-  max-width: min(640px, 52%);
+  align-content: center;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.45s;
 }
+.copy.on {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.copy > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.copy.on > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s ease var(--d, 0s),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s);
+}
+.copy.on > :nth-child(1) { --d: 0.3s; }
+.copy.on > :nth-child(2) { --d: 0.38s; }
+.copy.on > :nth-child(3) { --d: 0.46s; }
+.copy.on > :nth-child(4) { --d: 0.56s; }
 .tag {
   padding: 5px 14px;
   border-radius: 999px;
@@ -127,26 +165,76 @@ p {
   box-shadow: inset 0 0 0 1.5px var(--cta);
 }
 
-/* ---------- arte: fotos dos produtos ---------- */
+/* ---------- arte: um cartão por produto, que troca de lugar a cada slide ---------- */
 .art {
   position: absolute;
   inset: 0;
   z-index: 1;
+  container-type: size; /* unidades cqw/cqh = % do banner */
 }
+/* cada slot define posição (x, y em % do banner), giro, escala, opacidade, camada e quanto reage ao mouse (--d) e ao scroll (--sy) */
 .tile {
+  --x: 70;
+  --y: 105;
+  --r: 0deg;
+  --s: 0.6;
+  --o: 0;
+  --z: 0;
+  --d: 0;
+  --sy: 0;
   position: absolute;
-  display: grid;
-  place-items: center;
+  left: 0;
+  top: 0;
+  width: min(23cqw, 340px);
+  aspect-ratio: 4 / 5;
+  z-index: var(--z);
+  translate: calc(var(--x) * 1cqw) calc(var(--y) * 1cqh);
+  rotate: var(--r);
+  scale: var(--s);
+  opacity: var(--o);
+  transition:
+    translate 1.2s cubic-bezier(0.65, 0, 0.25, 1),
+    rotate 1.2s cubic-bezier(0.65, 0, 0.25, 1),
+    scale 1.2s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.9s ease;
+  will-change: translate, rotate, scale, opacity;
+}
+.tile[data-slot='0'] { --x: 51; --y: 15; --r: -6deg; --s: 1;    --o: 1; --z: 2; --d: 18; --sy: -90; }
+.tile[data-slot='1'] { --x: 70; --y: 20; --r: 5deg;  --s: 0.92; --o: 1; --z: 3; --d: 26; --sy: 60; }
+.tile[data-slot='2'] { --x: 61; --y: 46; --r: -3deg; --s: 0.78; --o: 1; --z: 4; --d: 34; --sy: -140; }
+.tile[data-slot='3'] { --x: 38; --y: -4; --r: -8deg; --s: 0.85; --o: var(--bgo); --z: 1; --d: 8; --sy: -60; }
+.tile[data-slot='4'] { --x: 62; --y: 2;  --r: 7deg;  --s: 0.72; --o: var(--bgo); --z: 1; --d: 6; --sy: -50; }
+.tile[data-slot='5'] { --x: 84; --y: -2; --r: -5deg; --s: 0.85; --o: var(--bgo); --z: 1; --d: 8; --sy: -60; }
+.tile[data-slot='6'] { --x: 46; --y: 66; --r: 6deg;  --s: 0.78; --o: var(--bgo); --z: 1; --d: 6; --sy: -50; }
+.tile[data-slot='7'] { --x: 80; --y: 58; --r: -6deg; --s: 0.82; --o: var(--bgo); --z: 1; --d: 8; --sy: -60; }
+
+/* o cartão em si: segue o mouse (--mx/--my), sobe com o scroll (--p) e flutua devagar sozinho */
+.fx {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  border: 4px solid transparent;
   border-radius: 18px;
   background: var(--surface);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+  translate: calc(var(--mx, 0) * var(--d) * 1px) calc(var(--my, 0) * var(--d) * 1px + var(--p, 0) * var(--sy) * 1px);
+  transition:
+    border-color 0.9s ease,
+    box-shadow 0.9s ease;
+  will-change: translate, transform;
 }
-.tile > ui-product-thumb {
+.main .fx {
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.45);
+}
+.fx > ui-product-thumb {
   position: absolute;
   inset: 0;
 }
 /* silhuetas (quando o produto ainda não tem foto) */
-.tile > svg {
+.fx > svg {
+  position: absolute;
+  inset: 20%;
   width: 60%;
   height: 60%;
   fill: rgba(255, 255, 255, 0.34);
@@ -154,26 +242,7 @@ p {
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
-/* fundo: mesmas fotos, escurecidas e sem borda */
-.bgt {
-  opacity: 0.26;
-  filter: saturate(0.85);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
-}
-.t0 { left: 38%; top: -4%; width: min(20vw, 290px); aspect-ratio: 4 / 5; rotate: -8deg; }
-.t1 { left: 62%; top: 2%; width: min(17vw, 250px); aspect-ratio: 5 / 7; rotate: 7deg; }
-.t2 { left: 84%; top: -2%; width: min(20vw, 290px); aspect-ratio: 1; rotate: -5deg; }
-.t3 { left: 47%; top: 66%; width: min(18vw, 260px); aspect-ratio: 1; rotate: 6deg; }
-.t4 { left: 80%; top: 58%; width: min(19vw, 280px); aspect-ratio: 5 / 7; rotate: -6deg; }
-/* frente: 3 cartões grandes e inclinados com borda branca */
-.main {
-  border: 4px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.45);
-  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.m0 { left: 51%; top: 15%; width: min(23vw, 340px); aspect-ratio: 3 / 4; rotate: -6deg; z-index: 1; }
-.m1 { left: 70%; top: 20%; width: min(21vw, 310px); aspect-ratio: 5 / 7; rotate: 5deg; z-index: 2; }
-.m2 { left: 61%; top: 54%; width: min(19vw, 280px); aspect-ratio: 1; rotate: -3deg; z-index: 3; }
+/* etiquetas só aparecem nos 3 cartões da frente */
 .off,
 .price {
   position: absolute;
@@ -184,6 +253,13 @@ p {
   font-weight: 700;
   font-size: clamp(11px, 1vw, 15px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.main .off,
+.main .price {
+  opacity: 1;
+  transition-delay: 0.7s;
 }
 .off {
   right: 10px;
@@ -298,109 +374,43 @@ p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* entrada orquestrada do texto e da arte a cada slide */
-  .copy > * {
-    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .copy > :nth-child(2) {
-    animation-delay: 0.08s;
-  }
-  .copy > :nth-child(3) {
-    animation-delay: 0.16s;
-  }
-  .copy > :nth-child(4) {
-    animation-delay: 0.26s;
-  }
   .glow {
     animation: drift 14s ease-in-out infinite alternate;
   }
+  /* entrada da arte ao abrir a página */
   .art {
-    animation: photo-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+    animation: photo-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
   }
-  .main:hover {
-    transform: scale(1.04);
+  /* flutuação lenta, cada cartão com um atraso diferente (--fd) */
+  .fx {
+    animation: float 8s ease-in-out var(--fd, 0s) infinite alternate;
   }
-}
-
-/* atrelado ao scroll e executado pelo compositor (sem JS): a página sobe por cima, o banner escurece,
-   o texto encolhe e os cartões se afastam em velocidades diferentes. Onde não há suporte, o banner só fica parado. */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero::after {
-      animation: dim linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 85svh;
-    }
-    .copy {
-      animation: recede linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 70svh;
-    }
-    .m0,
-    .m1,
-    .m2,
-    .bgt {
-      animation-timeline: scroll(root);
-      animation-range: 0 85svh;
-      animation-fill-mode: both;
-      animation-timing-function: linear;
-    }
-    .m0 {
-      animation-name: par-a;
-    }
-    .m1 {
-      animation-name: par-b;
-    }
-    .m2 {
-      animation-name: par-c;
-    }
-    .bgt {
-      animation-name: par-bg;
-    }
+  .main:hover .fx {
+    scale: 1.04;
   }
 }
-@keyframes dim {
-  to {
-    opacity: 0.7;
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .fx,
+  .copy > *,
+  .bg {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
   }
 }
-@keyframes recede {
-  to {
-    opacity: 0.15;
-    scale: 0.9;
-    translate: 0 -40px;
-  }
-}
-@keyframes par-a {
-  to {
-    translate: -30px -90px;
-  }
-}
-@keyframes par-b {
-  to {
-    translate: 40px 60px;
-  }
-}
-@keyframes par-c {
-  to {
-    translate: -20px -140px;
-  }
-}
-@keyframes par-bg {
-  to {
-    translate: 0 -60px;
-  }
-}
-@keyframes rise {
+/* o `.fx` usa `translate` pro mouse/scroll e `transform` pra flutuar: propriedades separadas, não brigam */
+@keyframes float {
   from {
-    opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(-7px) rotate(-0.4deg);
+  }
+  to {
+    transform: translateY(7px) rotate(0.4deg);
   }
 }
 @keyframes photo-in {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.96);
+    transform: translateY(26px);
   }
 }
 @keyframes drift {
@@ -415,12 +425,12 @@ p {
 }
 
 @media (max-width: 960px) {
-  .copy {
+  .copy-wrap {
     max-width: 62%;
   }
-  .m0 { left: 58%; }
-  .m1 { left: 76%; }
-  .m2 { left: 66%; }
+  .tile[data-slot='0'] { --x: 58; }
+  .tile[data-slot='1'] { --x: 76; }
+  .tile[data-slot='2'] { --x: 66; }
 }
 @media (max-width: 768px) {
   .hero {
@@ -428,21 +438,26 @@ p {
     align-items: end;
     padding-bottom: 96px;
   }
-  .copy {
+  .copy-wrap {
     max-width: 100%;
   }
   .arrow,
-  .bgt {
+  .count {
     display: none;
   }
   /* no celular as fotos viram um fundo suave atrás do texto */
   .art {
     opacity: 0.4;
   }
-  .m0 { left: 8%; top: 4%; width: 44vw; }
-  .m1 { left: 52%; top: 8%; width: 40vw; }
-  .m2 { display: none; }
-  .count {
-    display: none;
+  .tile {
+    width: 44cqw;
   }
+  .tile[data-slot='0'] { --x: 6; --y: 4; }
+  .tile[data-slot='1'] { --x: 52; --y: 8; }
+  .tile[data-slot='2'],
+  .tile[data-slot='3'],
+  .tile[data-slot='4'],
+  .tile[data-slot='5'],
+  .tile[data-slot='6'],
+  .tile[data-slot='7'] { --o: 0; }
 }

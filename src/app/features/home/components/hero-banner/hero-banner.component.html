@@ -13,46 +13,39 @@
   }
   <div class="glow" aria-hidden="true"></div>
 
-  <!-- recriado a cada slide: as fotos entram de novo. Fundo escurecido + 3 cartões em destaque -->
-  @for (s of [slide()]; track s.tag) {
-    <div class="art" aria-hidden="true">
-      @for (ph of photos().bg; track b; let b = $index) {
-        <span class="tile bgt" [class]="'tile bgt t' + b">
-          @if (ph.imageUrl) {
-            <ui-product-thumb [seed]="ph.id" [imageUrl]="ph.imageUrl" [alt]="''" [iconSize]="60" />
+  <!-- um cartão por produto: não são recriados, só mudam de posição (data-slot) quando o slide troca -->
+  <div class="art" aria-hidden="true">
+    @for (t of tiles(); track t.id; let k = $index) {
+      <span class="tile" [attr.data-slot]="slot(k)" [class.main]="slot(k) < 3" [style.--fd]="(-k * 1.7) + 's'">
+        <span class="fx">
+          @if (t.imageUrl) {
+            <ui-product-thumb [seed]="t.id" [imageUrl]="t.imageUrl" [alt]="t.name" [iconSize]="60" [eager]="true" [fetchPriority]="k < 3 ? 'high' : 'low'" />
           } @else {
-            <svg viewBox="0 0 100 100">@for (d of ph.paths; track $index) { <path [attr.d]="d" /> }</svg>
+            <svg viewBox="0 0 100 100">@for (d of t.paths; track $index) { <path [attr.d]="d" /> }</svg>
           }
+          @if (t.price !== null) { <span class="price"><b>{{ t.name }}</b> {{ t.price | brl }}</span> }
+          @if (t.off) { <span class="off">{{ t.off }}% OFF</span> }
         </span>
-      }
-      @for (ph of photos().main; track k; let k = $index) {
-        <span class="tile main" [class]="'tile main m' + k">
-          @if (ph.imageUrl) {
-            <ui-product-thumb [seed]="ph.id" [imageUrl]="ph.imageUrl" [alt]="ph.name" [iconSize]="60" />
-          } @else {
-            <svg viewBox="0 0 100 100">@for (d of ph.paths; track $index) { <path [attr.d]="d" /> }</svg>
-          }
-          @if (ph.off) { <span class="off">{{ ph.off }}% OFF</span> }
-          @if (ph.price !== null) { <span class="price"><b>{{ ph.name }}</b> {{ ph.price | brl }}</span> }
-        </span>
-      }
-    </div>
-  }
+      </span>
+    }
+  </div>
 
-  <!-- recriado a cada slide, para a entrada do texto tocar de novo -->
-  @for (s of [slide()]; track s.tag) {
-    <div class="copy" aria-live="polite">
-      <span class="tag">{{ s.tag }}</span>
-      @for (t of [titleParts(s)]; track $index) {
-        <h1>{{ t[0] }}<em>{{ t[1] }}</em>{{ t[2] }}</h1>
-      }
-      <p>{{ s.text }}</p>
-      <div class="btns">
-        <a uiButton variant="cta" size="lg" routerLink="/catalogo" [queryParams]="s.query" [hoverText]="s.hover">{{ s.cta }}</a>
-        <a class="ghost" routerLink="/catalogo">Ver catálogo</a>
+  <!-- os 3 textos ficam empilhados e trocam com fade (sem recriar) -->
+  <div class="copy-wrap" aria-live="polite">
+    @for (s of slides; track s.tag; let n = $index) {
+      <div class="copy" [class.on]="n === i()" [attr.aria-hidden]="n !== i()" [attr.inert]="n !== i() ? '' : null">
+        <span class="tag">{{ s.tag }}</span>
+        @for (t of [titleParts(s)]; track $index) {
+          <h1>{{ t[0] }}<em>{{ t[1] }}</em>{{ t[2] }}</h1>
+        }
+        <p>{{ s.text }}</p>
+        <div class="btns">
+          <a uiButton variant="cta" size="lg" routerLink="/catalogo" [queryParams]="s.query" [hoverText]="s.hover">{{ s.cta }}</a>
+          <a class="ghost" routerLink="/catalogo">Ver catálogo</a>
+        </div>
       </div>
-    </div>
-  }
+    }
+  </div>
 
   <button type="button" class="arrow prev" aria-label="Slide anterior" (click)="step(-1)"><ui-icon name="chevron-left" [size]="24" /></button>
   <button type="button" class="arrow next" aria-label="Próximo slide" (click)="step(1)"><ui-icon name="chevron-right" [size]="24" /></button>

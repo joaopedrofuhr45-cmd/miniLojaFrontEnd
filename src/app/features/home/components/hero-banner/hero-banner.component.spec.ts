@@ -23,32 +23,59 @@ describe('HeroBannerComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('usa as fotos dos produtos na arte e cai no placeholder sem fotos', () => {
+  const prod = (id: number): Product => ({ id, name: `P${id}`, description: '', price: 10, originalPrice: null, stock: 1, imageUrl: `https://x.test/${id}.jpg`, active: true, category: { id: 1, name: 'C' } });
+  const slots = (el: HTMLElement) => Array.from(el.querySelectorAll('.tile')).map((t) => t.getAttribute('data-slot'));
+
+  it('sem fotos mostra 8 silhuetas de roupa', () => {
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('.art img').length).toBe(0);
-    expect(el.querySelectorAll('.tile.main svg').length).toBe(3); // sem foto: silhuetas de roupa
-    const p = (id: number): Product => ({ id, name: `P${id}`, description: '', price: 10, originalPrice: null, stock: 1, imageUrl: `https://x.test/${id}.jpg`, active: true, category: { id: 1, name: 'C' } });
-    fixture.componentRef.setInput('products', [p(1), p(2), p(3), p(4)]);
-    fixture.detectChanges();
-    expect(el.querySelectorAll('.tile.main img').length).toBe(3);
-    expect(el.querySelectorAll('.tile.bgt img').length).toBe(5);
-    expect(el.querySelectorAll('.tile.main .price').length).toBe(3);
+    expect(el.querySelectorAll('.tile').length).toBe(8);
+    expect(el.querySelectorAll('.tile svg').length).toBe(8);
+    expect(el.querySelectorAll('.tile img').length).toBe(0);
   });
 
-  it('as setas trocam de slide e dão a volta', () => {
+  it('com fotos: um cartão por produto, 3 em destaque e fotos carregadas já (eager)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const tag = () => el.querySelector('.tag')?.textContent;
-    const first = tag();
+    fixture.componentRef.setInput('products', [prod(1), prod(2), prod(3), prod(4), prod(5)]);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.tile').length).toBe(5);
+    expect(el.querySelectorAll('.tile.main').length).toBe(3);
+    expect(el.querySelectorAll('.tile.main .price').length).toBe(3);
+    const imgs = Array.from(el.querySelectorAll('.tile img'));
+    expect(imgs.length).toBe(5);
+    imgs.forEach((i) => expect(i.getAttribute('loading')).toBe('eager'));
+    expect(imgs[0].getAttribute('fetchpriority')).toBe('high');
+    expect(imgs[4].getAttribute('fetchpriority')).toBe('low');
+  });
+
+  it('ao trocar de slide os cartões só mudam de posição (não são recriados)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('products', [prod(1), prod(2), prod(3), prod(4), prod(5), prod(6)]);
+    fixture.detectChanges();
+    const before = Array.from(el.querySelectorAll('.tile'));
+    const slotsBefore = slots(el);
     (el.querySelector('button.next') as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(tag()).not.toBe(first);
+    const after = Array.from(el.querySelectorAll('.tile'));
+    expect(after.every((t, k) => t === before[k])).toBeTrue(); // mesmos elementos
+    expect(slots(el)).not.toEqual(slotsBefore);
+  });
+
+  it('as setas trocam de slide e dão a volta; só o texto do slide ativo fica visível', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const active = () => el.querySelector('.copy.on .tag')?.textContent;
+    const first = active();
+    expect(el.querySelectorAll('.copy').length).toBe(3);
+    expect(el.querySelectorAll('.copy[inert]').length).toBe(2);
+    (el.querySelector('button.next') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(active()).not.toBe(first);
     (el.querySelector('button.prev') as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(tag()).toBe(first);
+    expect(active()).toBe(first);
   });
 
   it('pinta o destaque do título', () => {
-    const em = (fixture.nativeElement as HTMLElement).querySelector('h1 em');
+    const em = (fixture.nativeElement as HTMLElement).querySelector('.copy.on h1 em');
     expect(em?.textContent).toBe('30% OFF');
   });
 });
