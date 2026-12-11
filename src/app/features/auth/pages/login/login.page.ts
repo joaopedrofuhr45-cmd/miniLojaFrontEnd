@@ -31,7 +31,7 @@ export class LoginPage {
   protected readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
-    remember: [false], // MVP: visual. O token sempre vai para o localStorage
+    remember: [false], // MVP: visual. O token vai num cookie HttpOnly
   });
 
   protected err(name: string): string { return fieldError(this.form, name); }
