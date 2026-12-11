@@ -29,7 +29,7 @@ function loadGis(): Promise<GoogleIdApi> {
 
 /**
  * Botão "Entrar com Google" (Google Identity Services). O Google devolve um ID token (JWT);
- * mandamos para POST /api/auth/google e recebemos o mesmo {token, user} do login normal.
+ * mandamos para POST /api/auth/google e recebemos a mesma resposta do login normal.
  * Sem googleClientId no environment, não renderiza nada.
  */
 @Component({

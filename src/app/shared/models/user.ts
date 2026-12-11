@@ -1,7 +1,7 @@
 export type Role = 'USER' | 'ADMIN';
 
 export interface AuthUser { id: number; name: string; email: string; role: Role; }
-export interface AuthResponse { token: string; user: AuthUser; }
+export interface AuthResponse { user: AuthUser; }
 
 export interface Address {
   cep: string;
