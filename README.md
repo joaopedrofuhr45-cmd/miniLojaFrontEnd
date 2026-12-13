@@ -1,6 +1,32 @@
 # MiniLoja — Front-end
 
-Front-end da **MiniLoja**, um e-commerce de portfólio: catálogo com filtros, detalhe do produto, carrinho, checkout, pedidos do cliente e painel admin. Feito em **Angular 17** (standalone components + signals), consumindo a API **Java / Spring Boot** descrita em [`PLANEJAMENTO-BACK.md`](PLANEJAMENTO-BACK.md).
+![Angular](https://img.shields.io/badge/Angular-17.3-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.4-3178C6?logo=typescript&logoColor=white)
+![Signals](https://img.shields.io/badge/Estado-Signals-DD0031)
+
+> **Status:** e-commerce de portfólio (MVP). Este repositório é a loja; a API fica no [miniLojaBackEnd](https://github.com/joaopedrofuhr45-cmd/miniLojaBackEnd).
+
+## Sumário
+
+- [Destaques](#destaques)
+- [Telas](#telas)
+- [Como rodar](#como-rodar)
+- [Arquitetura](#arquitetura)
+- [Endpoints consumidos](#endpoints-consumidos)
+- [Design](#design)
+- [Acessibilidade](#acessibilidade)
+- [Fora do MVP (v2)](#fora-do-mvp-v2)
+
+## Destaques
+
+- **Catálogo completo:** busca, filtros por categoria e preço, ordenação e paginação — com os filtros na URL, então o link é compartilhável e o botão voltar funciona.
+- **Jornada de compra inteira:** detalhe do produto, carrinho com barra de frete grátis, checkout e acompanhamento de pedidos com linha do tempo e cancelamento.
+- **Painel admin:** CRUD de produtos (com soft delete) e gestão de pedidos com mudança de status.
+- **Estado com signals:** `AuthStore`, `CartStore` e `StoreInfoStore`, sem biblioteca externa de estado.
+- **Acesso por papel:** guards de rota para visitante (`guestGuard`), cliente (`authGuard`) e admin (`adminGuard`).
+- **Preço sempre do servidor:** o front só exibe frete e total; quem calcula é a API no `POST /orders`.
+
+Front-end da **MiniLoja**, um e-commerce de portfólio: catálogo com filtros, detalhe do produto, carrinho, checkout, pedidos do cliente e painel admin. Feito em **Angular 17** (standalone components + signals), consumindo a API **Java / Spring Boot** do repositório [miniLojaBackEnd](https://github.com/joaopedrofuhr45-cmd/miniLojaBackEnd), descrita em [`PLANEJAMENTO-BACK.md`](PLANEJAMENTO-BACK.md).
 
 Design no Figma: [MiniLoja — Telas](https://www.figma.com/design/sRhX23QH5p82P9ax5JDteW/MiniLoja---Telas). Decisões de arquitetura, rotas e tokens: [`PLANEJAMENTO-FRONT.md`](PLANEJAMENTO-FRONT.md).
 
@@ -33,7 +59,19 @@ Design no Figma: [MiniLoja — Telas](https://www.figma.com/design/sRhX23QH5p82P
 
 ## Como rodar
 
-Pré-requisitos: Node 20+ e npm.
+Pré-requisitos: Node 20+ e npm. Para a loja funcionar por completo, o back-end precisa estar no ar:
+
+```bash
+# 1. No repositório miniLojaBackEnd: sobe o PostgreSQL e a API
+docker compose up -d
+mvn spring-boot:run
+
+# 2. Neste repositório: instala e roda a loja
+npm ci
+npm start
+```
+
+A loja abre em `http://localhost:4200` e a API responde em `http://localhost:8080` (Swagger em `http://localhost:8080/swagger-ui.html`).
 
 ```bash
 npm ci
@@ -137,3 +175,7 @@ Labels em todos os campos, foco visível, `aria-current` / `aria-selected` / `ar
 ## Fora do MVP (v2)
 
 Upload de imagem do produto · cálculo de frete por CEP / ViaCEP · pagamento real · cupom · favoritos (hoje o coração é só visual) · avaliações · dashboard "Resumo", Categorias e Usuários no admin · carrinho sincronizado com o back · tema escuro · i18n.
+
+## Autor
+
+João Pedro Fuhr — projeto de portfólio.
