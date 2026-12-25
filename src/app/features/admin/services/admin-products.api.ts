@@ -7,6 +7,8 @@ import { Product } from '../../../shared/models/product';
 export interface AdminProductRequest {
   name: string; description: string; price: number; originalPrice: number | null;
   stock: number; categoryId: number; imageUrl: string | null; active: boolean;
+  /** Só na edição: estoque que a tela carregou. Se mudou no banco, o back recusa (409). */
+  previousStock?: number | null;
 }
 export interface AdminProductFilters { page?: number; size?: number; search?: string; category?: number | null; status?: string; }
 

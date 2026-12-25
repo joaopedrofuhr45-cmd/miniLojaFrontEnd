@@ -33,6 +33,7 @@ export class AdminProductFormPage {
   protected readonly busy = signal(false);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  private loadedStock: number | null = null;
 
   protected readonly form = this.fb.group({
     name: ['', Validators.required],
@@ -53,6 +54,7 @@ export class AdminProductFormPage {
       this.api.get(+id).subscribe({
         next: (p) => {
           this.form.patchValue({ ...p, categoryId: p.category.id, imageUrl: p.imageUrl ?? '', description: p.description ?? '' });
+          this.loadedStock = p.stock;
           this.loading.set(false);
         },
         error: () => { this.loading.set(false); this.error.set('Não foi possível carregar o produto.'); },
@@ -73,6 +75,7 @@ export class AdminProductFormPage {
     const body: AdminProductRequest = {
       name: v.name.trim(), description: v.description, price: v.price!, originalPrice: v.originalPrice || null,
       stock: v.stock!, categoryId: v.categoryId!, imageUrl: v.imageUrl.trim() || null, active: v.active,
+      previousStock: this.loadedStock,
     };
     this.busy.set(true);
     const id = this.id();

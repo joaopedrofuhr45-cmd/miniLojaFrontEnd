@@ -16,4 +16,8 @@ import { CartSummaryComponent } from '../../components/cart-summary/cart-summary
 })
 export class CartPage {
   protected readonly cart = inject(CartStore);
+
+  constructor() {
+    this.cart.refresh();
+  }
 }

@@ -1,5 +1,7 @@
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { AuthResponse, AuthUser } from '../../../shared/models/user';
+import { SKIP_LOGIN_REDIRECT } from '../../http/http-context';
 import { AuthApi } from './auth.api';
 
 const KEY = 'miniloja.user';
@@ -31,6 +33,14 @@ export class AuthStore {
   logout(): void {
     this.state.set(null);
     this.api.logout().subscribe({ error: () => { /* o cookie expira sozinho */ } });
+  }
+
+  /** Ao abrir o app: se o cookie já venceu, a tela deixa de mostrar o usuário como logado. */
+  checkSession(): void {
+    if (!this.isLoggedIn()) return;
+    this.api.me(new HttpContext().set(SKIP_LOGIN_REDIRECT, true)).subscribe({
+      error: (e: HttpErrorResponse) => { if (e.status === 401) this.logout(); },
+    });
   }
 
   private load(): AuthUser | null {

@@ -39,6 +39,7 @@ export class CheckoutPage {
 
   constructor() {
     if (this.cart.items().length === 0) this.router.navigate(['/carrinho']);
+    this.cart.refresh();
     // pré-preenche com o endereço do cadastro (GET /users/me), se existir
     inject(AuthApi).me().subscribe({ next: (u) => u.address && this.form.patchValue(u.address), error: () => undefined });
   }

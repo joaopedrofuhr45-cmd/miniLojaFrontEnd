@@ -4,6 +4,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 
 import { routes } from './app.routes';
 import { AuthApi } from './core/auth/services/auth.api';
+import { AuthStore } from './core/auth/services/auth.store';
 import { errorInterceptor } from './core/http/error.interceptor';
 
 export const appConfig: ApplicationConfig = {
@@ -15,8 +16,12 @@ export const appConfig: ApplicationConfig = {
       multi: true,
       useFactory: () => {
         const api = inject(AuthApi);
+        const auth = inject(AuthStore);
         // não espera a resposta: o app abre mesmo com o back fora do ar
-        return () => { api.csrf().subscribe({ error: () => {} }); };
+        return () => {
+          api.csrf().subscribe({ error: () => {} });
+          auth.checkSession();
+        };
       },
     },
   ],

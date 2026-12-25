@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Product } from '../../../shared/models/product';
+import { ProductsApi } from '../../catalog/services/products.api';
 import { StoreInfoStore } from '../../../shared/services/store-info.store';
 
 export interface CartItem {
@@ -21,6 +23,7 @@ export interface CartItem {
 export class CartStore {
   private readonly KEY = 'miniloja.cart';
   private readonly storeInfo = inject(StoreInfoStore);
+  private readonly products = inject(ProductsApi);
 
   readonly items = signal<CartItem[]>(this.load());
   readonly count = computed(() => this.items().reduce((n, i) => n + i.quantity, 0));
@@ -59,6 +62,26 @@ export class CartStore {
 
   remove(productId: number): void { this.items.update((l) => l.filter((i) => i.productId !== productId)); }
   clear(): void { this.items.set([]); }
+
+  /** Busca preço e estoque atuais; tira do carrinho o que não existe mais ou esgotou. */
+  refresh(): void {
+    for (const { productId } of this.items()) {
+      this.products.get(productId).subscribe({
+        next: (p) => this.sync(p),
+        error: (e: HttpErrorResponse) => { if (e.status === 404) this.remove(productId); },
+      });
+    }
+  }
+
+  private sync(p: Product): void {
+    if (p.stock <= 0) return this.remove(p.id);
+    this.items.update((list) => list.map((i) => (i.productId === p.id
+      ? {
+          ...i, name: p.name, categoryName: p.category.name, price: p.price, originalPrice: p.originalPrice,
+          imageUrl: p.imageUrl, stock: p.stock, quantity: Math.min(i.quantity, p.stock),
+        }
+      : i)));
+  }
 
   private load(): CartItem[] {
     try { return JSON.parse(localStorage.getItem(this.KEY) ?? '[]'); } catch { return []; }
