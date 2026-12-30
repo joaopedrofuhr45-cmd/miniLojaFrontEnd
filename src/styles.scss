@@ -71,7 +71,6 @@ html[data-theme='light'] {
 body {
   margin: 0;
   background-color: var(--bg);
-  transition: background-color 0.9s ease;
   color: var(--ink);
   font:
     400 14px/1.4 'Inter',
@@ -332,8 +331,31 @@ img {
  * no <html> (`scrolled`, `scrolled-far`), ligadas pelo ScrollEffectsService. */
 
 /* depois de rolar um pouco, o fundo da página puxa para um sálvia suave */
-html.scrolled-far body {
-  background-color: color-mix(in oklab, var(--bg), var(--surface) 70%);
+/* a cor nova fica numa camada fixa que só muda a opacidade: não repinta a página durante o scroll */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklab, var(--bg), var(--surface) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+html.scrolled-far body::before {
+  opacity: 1;
+}
+
+/* troca de página suave */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 /* barra de progresso no topo: o degradê é fixo na largura da tela, então a cor da ponta
@@ -374,5 +396,29 @@ html.scrolled-far body {
   .section-title.rv,
   .page-head.rv {
     transform: translate3d(-16px, 0, 0);
+  }
+}
+
+/* saída do banner (ficam aqui porque o escopo do Angular não renomeava as referências no componente) */
+@keyframes hero-dim {
+  to {
+    opacity: 0.7;
+  }
+}
+@keyframes hero-copy-out {
+  from {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0.15;
+    scale: 0.9;
+    translate: 0 -40px;
+  }
+}
+@keyframes hero-parallax {
+  to {
+    transform: translateY(calc(var(--sy) * 1px));
   }
 }

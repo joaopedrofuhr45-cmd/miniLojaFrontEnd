@@ -389,6 +389,33 @@ p {
     scale: 1.04;
   }
 }
+/* saída do banner presa direto no scroll (sem JavaScript, sem atraso) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero::after {
+      opacity: 0;
+      animation: hero-dim linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 85vh;
+    }
+    .copy-wrap {
+      animation: hero-copy-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 85vh;
+    }
+    .tile {
+      animation: hero-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 85vh;
+    }
+  }
+}
+/* banner escondido atrás da página: nada precisa continuar se mexendo */
+.hero.covered .glow,
+.hero.covered .fx,
+.hero.covered .fill {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .tile,
   .fx,

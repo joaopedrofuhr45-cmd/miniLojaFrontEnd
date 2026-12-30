@@ -1,6 +1,7 @@
 <section
   class="hero"
   [class.paused]="paused()"
+  [class.covered]="covered()"
   aria-roledescription="carrossel"
   (mouseenter)="paused.set(true)"
   (mouseleave)="paused.set(false)"

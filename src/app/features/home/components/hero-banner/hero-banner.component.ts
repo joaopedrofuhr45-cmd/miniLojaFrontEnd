@@ -47,15 +47,25 @@ export class HeroBannerComponent {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
+  /** `true` quando a página já cobriu o banner: ele para de animar pra não pesar no scroll. */
+  protected readonly covered = signal(false);
 
   constructor() {
     // autoplay sempre ligado: o "reduzir animações" do Windows desligava o carrossel; as transições já são tratadas no CSS
     if (typeof window === 'undefined') return;
     const timer = setInterval(() => {
-      if (!this.paused()) this.i.update((n) => (n + 1) % SLIDES.length);
+      if (!this.paused() && !this.covered()) this.i.update((n) => (n + 1) % SLIDES.length);
     }, AUTOPLAY_MS);
     const destroy = inject(DestroyRef);
-    destroy.onDestroy(() => clearInterval(timer));
+    const checkCovered = () => {
+      const h = this.host.nativeElement.offsetHeight;
+      this.covered.set(h > 0 && window.scrollY >= h);
+    };
+    window.addEventListener('scroll', checkCovered, { passive: true });
+    destroy.onDestroy(() => {
+      clearInterval(timer);
+      window.removeEventListener('scroll', checkCovered);
+    });
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.zone.runOutsideAngular(() => this.initMotion(destroy));
     }
@@ -99,6 +109,8 @@ export class HeroBannerComponent {
    */
   private initMotion(destroy: DestroyRef): void {
     const el = this.host.nativeElement;
+    // com scroll-driven animations o CSS faz o efeito de saída, sem atraso; o JS fica só com o mouse
+    const cssScroll = CSS.supports('animation-timeline: scroll()');
     let p = 0, tp = 0, mx = 0, tmx = 0, my = 0, tmy = 0, raf = 0;
     const tick = () => {
       p += (tp - p) * 0.12;
@@ -106,7 +118,7 @@ export class HeroBannerComponent {
       my += (tmy - my) * 0.08;
       const done = Math.abs(tp - p) < 0.0005 && Math.abs(tmx - mx) < 0.001 && Math.abs(tmy - my) < 0.001;
       if (done) { p = tp; mx = tmx; my = tmy; }
-      el.style.setProperty('--p', p.toFixed(4));
+      if (!cssScroll) el.style.setProperty('--p', p.toFixed(4));
       el.style.setProperty('--mx', mx.toFixed(4));
       el.style.setProperty('--my', my.toFixed(4));
       raf = done ? 0 : requestAnimationFrame(tick);
@@ -121,10 +133,10 @@ export class HeroBannerComponent {
       kick();
     };
     const onLeave = () => { tmx = 0; tmy = 0; kick(); };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    if (!cssScroll) window.addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
-    onScroll();
+    if (!cssScroll) onScroll();
     destroy.onDestroy(() => {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);

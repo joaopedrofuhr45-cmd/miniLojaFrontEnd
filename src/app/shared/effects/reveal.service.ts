@@ -10,6 +10,7 @@ import { Injectable, NgZone, inject } from '@angular/core';
  * - Depois de animar, as classes saem do elemento, então não atrapalham hover/transform próprios.
  */
 const SELECTOR = [
+  'app-product-carousel', // entra inteiro: os cards de fora da tela já ficam prontos
   '.card',
   'ui-product-card',
   '.section-title',
