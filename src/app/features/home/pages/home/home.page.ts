@@ -49,6 +49,13 @@ function saveBannerCache(list: Product[]): void {
     :host {
       display: block;
     }
+    /* as vitrines saem do limite do container e usam quase a tela toda (até 1600px) */
+    @media (min-width: 961px) {
+      app-product-carousel,
+      app-product-showcase {
+        margin-inline: calc(50% - min(50vw - 40px, 800px));
+      }
+    }
     /* cobre o banner sticky: precisa de fundo opaco e ficar acima dele */
     .curtain {
       position: relative;

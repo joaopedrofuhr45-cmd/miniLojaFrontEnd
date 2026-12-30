@@ -104,6 +104,12 @@
   min-width: 0;
   scroll-snap-align: start;
 }
+/* tela grande: cabe mais um card */
+@media (min-width: 1500px) {
+  .slide {
+    flex-basis: calc((100% - 64px) / 5);
+  }
+}
 @media (max-width: 960px) {
   .slide {
     flex-basis: calc((100% - 16px) / 2);
